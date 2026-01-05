@@ -5,15 +5,15 @@
         <slot name="prefix"></slot>
       </span>
     </template>
-    <template v-for="item in items">
-      <el-option-group v-if="item && item.children && item.children.length" :key="getItemKey(item)" :label="item.label" :disabled="item.disabled">
-        <el-option v-for="child in item.children" :key="getItemKey(child)" :label="child.label" :value="child.value" :disabled="child.disabled">
+    <template v-for="(item, index) in items">
+      <el-option-group v-if="item && item.children && item.children.length" :key="getItemKey(item, index)" :label="item.label" :disabled="item.disabled">
+        <el-option v-for="(child, cIndex) in item.children" :key="getItemKey(child, `${index}-${cIndex}`)" :label="child.label" :value="child.value" :disabled="child.disabled">
           <template v-if="$scopedSlots.option">
             <slot name="option" :item="child"></slot>
           </template>
         </el-option>
       </el-option-group>
-      <el-option v-else :key="`single-${getItemKey(item)}`" :label="item.label" :value="item.value" :disabled="item.disabled">
+      <el-option v-else :key="`single-${getItemKey(item, index)}`" :label="item.label" :value="item.value" :disabled="item.disabled">
         <template v-if="$scopedSlots.option">
           <slot name="option" :item="item"></slot>
         </template>
@@ -48,6 +48,8 @@ export default {
     api: { type: Function, default: null },
     params: { type: Object, default: () => ({}) },
     resultField: { type: String, default: '' },
+    labelField: { type: String, default: '' },
+    valueField: { type: String, default: '' },
     immediate: { type: Boolean, default: true },
     beforeFetch: { type: Function },
     afterFetch: { type: Function }
@@ -86,19 +88,27 @@ export default {
     /**
      * 获取选项唯一 key
      * @param {Object} item 选项对象
+     * @param {string|number} [suffix] 唯一后缀（通常是 index）
      * @returns {string|number} 用于 v-for 的唯一标识
      */
-    getItemKey(item) {
+    getItemKey(item, suffix) {
       const value = item && item.value;
       const label = item && item.label;
       const isPrimitive = (v) => v == null || ['string', 'number', 'boolean'].includes(typeof v);
-      if (isPrimitive(value)) return value;
-      if (isPrimitive(label)) return label;
-      try {
-        return JSON.stringify(item);
-      } catch (err) {
-        return String(label || '');
+      
+      let baseKey;
+      if (isPrimitive(value)) baseKey = value;
+      else if (isPrimitive(label)) baseKey = label;
+      else {
+        try {
+          baseKey = JSON.stringify(item);
+        } catch (err) {
+          baseKey = String(label || '');
+        }
       }
+      
+      if (baseKey == null) baseKey = 'null';
+      return suffix !== undefined ? `${baseKey}-${suffix}` : baseKey;
     },
     /**
      * 规范化接口返回的列表数据为统一结构
@@ -118,17 +128,34 @@ export default {
         }
       };
       return ensureArray.map(entry => {
-        const label =
-          entry && entry.label !== undefined ? entry.label
-            : (entry && entry.name !== undefined ? entry.name
-              : (entry && entry.role_name !== undefined ? entry.role_name : ''));
+        let label = '';
+        if (this.labelField && entry && entry[this.labelField] !== undefined) {
+          label = entry[this.labelField];
+        } else {
+          label =
+            entry && entry.label !== undefined ? entry.label
+              : (entry && entry.name !== undefined ? entry.name
+                : (entry && entry.role_name !== undefined ? entry.role_name : ''));
+        }
 
         const disabled = !!(entry && entry.disabled);
 
         const children = Array.isArray(entry && entry.children)
           ? entry.children.map(child => {
-            const childLabel = child && child.label !== undefined ? child.label : (child && child.name !== undefined ? child.name : '');
-            const childValue = child && child.value !== undefined ? child.value : (child && child.id !== undefined ? child.id : child);
+            let childLabel = '';
+            if (this.labelField && child && child[this.labelField] !== undefined) {
+              childLabel = child[this.labelField];
+            } else {
+              childLabel = child && child.label !== undefined ? child.label : (child && child.name !== undefined ? child.name : '');
+            }
+            
+            let childValue;
+            if (this.valueField && child && child[this.valueField] !== undefined) {
+              childValue = child[this.valueField];
+            } else {
+              childValue = child && child.value !== undefined ? child.value : (child && child.id !== undefined ? child.id : child);
+            }
+
             return {
               label: childLabel,
               value: normalizeValue(childValue, childLabel),
@@ -137,9 +164,14 @@ export default {
           })
           : [];
 
-        const rawValue = entry && entry.value !== undefined ? entry.value
-          : (entry && entry.id !== undefined ? entry.id
-            : (entry && entry.role_id !== undefined ? entry.role_id : entry));
+        let rawValue;
+        if (this.valueField && entry && entry[this.valueField] !== undefined) {
+          rawValue = entry[this.valueField];
+        } else {
+          rawValue = entry && entry.value !== undefined ? entry.value
+            : (entry && entry.id !== undefined ? entry.id
+              : (entry && entry.role_id !== undefined ? entry.role_id : entry));
+        }
 
         return {
           label,

@@ -22,6 +22,7 @@
       :data="internalData"
       :stripe="striped"
       :border="bordered"
+      :height="height"
       :max-height="maxHeight"
       :size="size"
       :row-key="rowKey"
@@ -191,6 +192,8 @@ export default {
     /** 索引列属性（宽度/对齐/index 回调） */
     indexColumnProps: { type: Object, default: () => ({}) },
     // 尺寸与滚动
+    /** 固定高度 */
+    height: [String, Number],
     /** 最大高度，超出滚动 */
     maxHeight: Number,
     /** 选择列配置（true/对象） */

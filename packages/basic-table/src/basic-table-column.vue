@@ -199,7 +199,6 @@ export default {
     }
   },
   render (h) {
-    console.log("::: ",)
     // 分组列：存在 children 时递归渲染子列 并以一个分组列包裹
     const hasChildren = Array.isArray(this.column && this.column.children) && this.column.children.length > 0;
     if (hasChildren) {
@@ -221,16 +220,16 @@ export default {
     const scopedSlots = {};
     // 非默认列类型（如 selection/index）不自定义单元格渲染 交由 Element 原生处理
     const validTypes = ['selection', 'index', 'expand'];
-    // console.log("::: ",this.colType,validTypes.includes(this.colType))
     if (validTypes.includes(this.colType)) {
-    // if (this.colType !== 'default') {
+      // console.log("非默认列类型::: ",this.column.field,this.colType,validTypes.includes(this.colType))
       return h(ElTableColumn, { props: this.tableColumnProps, scopedSlots });
     }
     // 优先使用具名插槽 与示例保持一致
     if (this.slotName && this.hasNamedSlot) {
+      // console.log("优先使用具名插槽::: ",this.column.field,this.slotName)
       scopedSlots.default = (scope) => this.renderNamedSlot(scope);
     } else if (this.isIndexColumn) {
-      // 索引列手动渲染
+      // 索引列手动渲染 避免 ElementUI 自动索引（如 fixed="left" 时）
       scopedSlots.default = (scope) => {
         const { index } = this.column;
         let val = scope.$index + 1;
@@ -246,6 +245,7 @@ export default {
       if (hasBodyCell) {
         scopedSlots.default = (scope) => {
           const vnode = this.renderBodySlot(scope);
+          // console.log("未提供具名插槽时::: ",this.column.field,this.colType,vnode)
           if (this.isEmptyRender(vnode)) {
             return this.usePopoverOverflow ? this.renderOverflowCell(scope) : this.renderPlainTextCell(scope);
           }

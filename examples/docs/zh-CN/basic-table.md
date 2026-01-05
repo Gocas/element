@@ -16,15 +16,15 @@
       <template v-if="column.field === 'role'">
         {{ record.role.name || '-' }}
       </template>
-      <template v-if="column.field === 'status'">
+      <template v-else-if="column.field === 'status'">
         <el-tag size="mini" :type="record.status == 1 ? 'success' : 'danger'">
           {{ record.status == 1 ? '启用' : '禁用' }}
         </el-tag>
       </template>
-      <template v-if="column.field === 'loginTime'">
+      <template v-else-if="column.type === 'image'">
         <el-image :preview-src-list="['https://gips3.baidu.com/it/u=4283915297,3700662292&fm=3028&app=3028&f=JPEG&fmt=auto?w=1440&h=2560']" src="https://gips3.baidu.com/it/u=4283915297,3700662292&fm=3028&app=3028&f=JPEG&fmt=auto?w=1440&h=2560" alt="用户头像" style="width: 100px; height: 20px" />
       </template>
-      <template v-if="column.field === 'action'">
+      <template v-else-if="column.field === 'action'">
         <TableAction :actions="getActionList(record)" />
       </template>
     </template>
@@ -87,10 +87,15 @@ export default {
                   placeholder: '请选择',
                   api: this.manageRbacAddUser,
                   params: {},
-                  resultField: 'data.data',
+                  resultField: 'data',
                   labelField: 'name',
                   valueField: 'id',
+                  beforeFetch: (params) => {
+                    console.log('params::: ', params)
+                    params.roleId = formModel.roleId
+                  },
                   afterFetch: (res) => {
+                    console.log('res::: ', res)
                     // 处理角色选项
                     formModel.administrator = res[0].id
                     schema.disabled = res.length === 1
@@ -129,7 +134,8 @@ export default {
         /** 基本表格属性：模板通过 v-bind="basicProps" 绑定 */
         striped: true,
         bordered: true,
-        maxHeight: 370,
+        maxHeight: 500,
+        height:420,
         pagination: { pageSize: 10,background: true },
         showIndexColumn: true,
         indexColumnTitle:'',
@@ -483,7 +489,7 @@ export default {
             children: [
               { title: '省份', field: 'province', width: 80 },
               { title: '市区', field: 'city', width: 120 },
-              { title: '地址', field: 'address', width: 240 }
+              { title: '地址', field: 'address', width: 140 }
             ]
           },
           { title: '邮编', field: 'zip', align: 'center', width: 120 },

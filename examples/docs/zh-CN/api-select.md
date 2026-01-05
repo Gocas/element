@@ -86,7 +86,11 @@ export default {
         clearable
         :api="fetch_role_options"
         result-field="data"
+        label-field="abc"
+        value-field="def"
+        :before-fetch="beforeFetch"
         :after-fetch="map_role_options"
+
       />
     </el-col>
     <el-col :span="12">
@@ -104,19 +108,21 @@ export default {
   },
   methods: {
     fetch_role_options(params) {
-      return fetch('/api/roleOptions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(params || {})
-      }).then((r) => r.json());
+      return this.$http.post('/roleOptions', {})
     },
     map_role_options(list) {
       const safe_list = Array.isArray(list) ? list : [];
-      return safe_list.map((item) => ({
-        label: item && item.name != null ? item.name : '',
-        value: item && item.id != null ? item.id : ''
+      safe_list.unshift({ abc: '所有角色', def: 0 })
+      safe_list.map((item) => ({
+        abc: item && item.name != null ? item.name : '',
+        def: item && item.id != null ? item.id : ''
       }));
-    }
+      return safe_list
+    },
+    beforeFetch(params) {
+      console.log('params::: ', params)
+      return params
+    },
   }
 };
 </script>

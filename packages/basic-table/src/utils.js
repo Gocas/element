@@ -112,6 +112,7 @@ export function createFetchParams({ pagination, fetchSetting, searchInfo, before
 export function mapColumns({ columns, ellipsis, showIndexColumn, indexColumnTitle, indexColumnProps, rowSelection }) {
   // console.log('mapColumns indexColumnProps:', indexColumnProps);
   const baseCols = (columns || []).map((c, i) => ({
+    ...c,
     key: c.key != null ? c.key : (c.dataIndex != null ? c.dataIndex : (c.prop != null ? c.prop : (c.field != null ? c.field : `col_${i}`))),
     title: c.title,
     label: c.label,
@@ -142,7 +143,6 @@ export function mapColumns({ columns, ellipsis, showIndexColumn, indexColumnTitl
   // 前置特殊列（索引、选择）
   const special = [];
   if (showIndexColumn) {
-    console.log("indexColumnTitle::: ",indexColumnTitle)
     special.push({
       key: '__index__',
       type: 'default', // 改为默认列以支持宽度自适应（type=index 时宽度固定）
