@@ -308,7 +308,8 @@ export default {
      * 运行时设置表格属性（列/数据/loading/分页/选中/索引列/标题/搜索条件等）
      * @param {Object} nextProps 需更新的属性集合
      */
-    setProps(nextProps) {
+    setProps (nextProps) {
+      console.log("nextProps::: ",nextProps)
       const propsToUpdate = nextProps || {};
       if ('columns' in propsToUpdate) this.internalColumns = Array.isArray(propsToUpdate.columns) ? propsToUpdate.columns : [];
       if ('dataSource' in propsToUpdate) this.internalData = Array.isArray(propsToUpdate.dataSource) ? propsToUpdate.dataSource : [];

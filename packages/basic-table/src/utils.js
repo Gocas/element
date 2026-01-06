@@ -143,6 +143,7 @@ export function mapColumns({ columns, ellipsis, showIndexColumn, indexColumnTitl
   // 前置特殊列（索引、选择）
   const special = [];
   if (showIndexColumn) {
+    
     special.push({
       key: '__index__',
       type: 'default', // 改为默认列以支持宽度自适应（type=index 时宽度固定）
@@ -151,11 +152,20 @@ export function mapColumns({ columns, ellipsis, showIndexColumn, indexColumnTitl
       align: (indexColumnProps && indexColumnProps.align) || 'center',
       width: (indexColumnProps && indexColumnProps.width !== undefined) ? indexColumnProps.width : undefined,
       minWidth: (indexColumnProps && indexColumnProps.minWidth !== undefined) ? indexColumnProps.minWidth : '45px',
-      index: (indexColumnProps && indexColumnProps.index) || undefined
+      index: (indexColumnProps && indexColumnProps.index) || undefined,
+      fixed: (indexColumnProps && indexColumnProps.fixed !== undefined) ? indexColumnProps.fixed : 'left'
     });
   }
   if (rowSelection) {
-    special.push({ key: '__selection__', type: 'selection', align: 'center', title: '', dataIndex: '' });
+    const selectionFixed = (typeof rowSelection === 'object' && rowSelection.fixed !== undefined) ? rowSelection.fixed : 'left';
+    special.push({
+      key: '__selection__',
+      type: 'selection',
+      align: 'center',
+      title: '',
+      dataIndex: '',
+      fixed: selectionFixed
+    });
   }
   return special.concat(baseCols);
 }

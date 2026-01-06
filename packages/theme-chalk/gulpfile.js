@@ -2,12 +2,13 @@
 
 const { series, src, dest } = require('gulp');
 const sass = require('gulp-sass');
+sass.compiler = require('sass');
 const autoprefixer = require('gulp-autoprefixer');
 const cssmin = require('gulp-cssmin');
 
 function compile() {
   return src('./src/*.scss')
-    .pipe(sass.sync())
+    .pipe(sass.sync().on('error', sass.logError))
     .pipe(autoprefixer({
       overrideBrowserslist: ['ie > 9', 'last 2 versions'],
       cascade: false
