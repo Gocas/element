@@ -29,6 +29,7 @@ export function normalizeWidth(val) {
  */
 function inferDefaultValueByComponent(component) {
   if (component === 'CheckboxGroup' || component === 'CheckboxButtonGroup' || component === 'Upload') return [];
+  if (component === 'RangePicker' || component === 'DateRangePicker') return [];
   if (component === 'Checkbox') return false;
   if (component === 'InputNumber') return 0;
   return undefined;

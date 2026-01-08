@@ -15,24 +15,21 @@
       @focus="handleFocus"
       @keydown.native="handleKeydown"
       :value="displayValue"
-      @input="value => userInput = value"
+      @input="(value) => (userInput = value)"
       @change="handleChange"
       @mouseenter.native="handleMouseEnter"
       @mouseleave.native="showClose = false"
       :validateEvent="false"
-      ref="reference">
-      <i 
-        slot="prefix"
-        class="el-input__icon"
-        :class="triggerClass"
-        @click="handleFocus">
-      </i>
-      <i 
+      ref="reference"
+    >
+      <i slot="prefix" class="el-input__icon" :class="triggerClass" @click="handleFocus"> </i>
+      <i
         slot="suffix"
         class="el-input__icon"
         @click="handleClickIcon"
         :class="[showClose ? '' + clearIcon : '']"
-        v-if="haveTrigger">
+        v-if="haveTrigger"
+      >
       </i>
     </el-input>
 
@@ -41,10 +38,10 @@
       class="el-date-picker el-date-range-picker el-input__inner"
       :class="[
         'el-date-editor--' + type,
-        pickerSize ? `el-range-editor--${ pickerSize }` : '',
+        pickerSize ? `el-range-editor--${pickerSize}` : '',
         pickerDisabled ? 'is-disabled' : '',
         pickerVisible ? 'is-active' : '',
-        rangeInputError ? 'is-error' : ''
+        rangeInputError ? 'is-error' : '',
       ]"
       @click="handleRangeClick"
       @mouseenter="handleMouseEnter"
@@ -52,7 +49,8 @@
       @keydown="handleKeydown"
       ref="reference"
       v-clickoutside="handleClose"
-      v-else>
+      v-else
+    >
       <i :class="['el-input__icon', 'el-range__icon', triggerClass]"></i>
       <input
         autocomplete="off"
@@ -65,7 +63,8 @@
         @input="handleStartInput"
         @change="handleStartChange"
         @focus="handleFocus"
-        :class="['el-range-input', rangePreview && rangePreview.minIsPreview ? 'is-preview' : '']"/>
+        :class="['el-range-input', rangePreview && rangePreview.minIsPreview ? 'is-preview' : '']"
+      />
       <slot name="range-separator">
         <span class="el-range-separator">{{ rangeSeparator }}</span>
       </slot>
@@ -80,67 +79,69 @@
         @input="handleEndInput"
         @change="handleEndChange"
         @focus="handleFocus"
-        :class="['el-range-input', rangePreview && rangePreview.maxIsPreview ? 'is-preview' : '']"/>
+        :class="['el-range-input', rangePreview && rangePreview.maxIsPreview ? 'is-preview' : '']"
+      />
       <i
         @click="handleClickIcon"
         v-if="haveTrigger"
         :class="[showClose ? '' + clearIcon : '']"
-        class="el-input__icon el-range__close-icon">
+        class="el-input__icon el-range__close-icon"
+      >
       </i>
     </div>
   </span>
 </template>
 
 <script>
-import PickerMixin from './picker-mixin';
-import TimePanel from '../panel/time';
-import TimeRangePanel from '../panel/time-range';
-import ElInput from 'rowinself-ui/packages/input';
+import PickerMixin from "../mixins/picker-mixin";
+import TimePanel from "../panel/time/time";
+import TimeRangePanel from "../panel/time/time-range";
+import ElInput from "rowinself-ui/packages/input";
 
 export default {
-  name: 'ElTimePicker',
+	name: "ElTimePicker",
 
-  components: { ElInput },
-  
-  // 混入通用 Picker 逻辑
-  mixins: [PickerMixin],
+	components: { ElInput },
 
-  props: {
-    // 是否为时间范围选择
-    isRange: Boolean,
-    // 是否使用箭头控制
-    arrowControl: Boolean
-  },
+	// 混入通用 Picker 逻辑
+	mixins: [PickerMixin],
 
-  data() {
-    return {
-      // 内部维护的类型：time 或 timerange
-      type: ''
-    };
-  },
+	props: {
+		// 是否为时间范围选择
+		isRange: Boolean,
+		// 是否使用箭头控制
+		arrowControl: Boolean,
+	},
 
-  watch: {
-    /**
-     * 监听 isRange 属性变化
-     * 切换时间点选择和时间范围选择
-     */
-    isRange(isRange) {
-      if (this.picker) {
-        this.unmountPicker();
-        this.type = isRange ? 'timerange' : 'time';
-        this.panel = isRange ? TimeRangePanel : TimePanel;
-        this.mountPicker();
-      } else {
-        this.type = isRange ? 'timerange' : 'time';
-        this.panel = isRange ? TimeRangePanel : TimePanel;
-      }
-    }
-  },
+	data() {
+		return {
+			// 内部维护的类型：time 或 timerange
+			type: "",
+		};
+	},
 
-  created() {
-    // 初始化类型和面板
-    this.type = this.isRange ? 'timerange' : 'time';
-    this.panel = this.isRange ? TimeRangePanel : TimePanel;
-  }
+	watch: {
+		/**
+		 * 监听 isRange 属性变化
+		 * 切换时间点选择和时间范围选择
+		 */
+		isRange(isRange) {
+			if (this.picker) {
+				this.unmountPicker();
+				this.type = isRange ? "timerange" : "time";
+				this.panel = isRange ? TimeRangePanel : TimePanel;
+				this.mountPicker();
+			} else {
+				this.type = isRange ? "timerange" : "time";
+				this.panel = isRange ? TimeRangePanel : TimePanel;
+			}
+		},
+	},
+
+	created() {
+		// 初始化类型和面板
+		this.type = this.isRange ? "timerange" : "time";
+		this.panel = this.isRange ? TimeRangePanel : TimePanel;
+	},
 };
 </script>

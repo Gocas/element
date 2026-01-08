@@ -1,10 +1,15 @@
 <template>
-  <table @click="handleMonthTableClick" @mousemove="handleMouseMove" class="el-month-table" :class="{ 'is-selecting': rangeState.selecting }">
+  <table
+    @click="handleMonthTableClick"
+    @mousemove="handleMouseMove"
+    class="el-month-table"
+    :class="{ 'is-selecting': rangeState.selecting }"
+  >
     <tbody>
       <tr v-for="(row, key) in rows" :key="key">
         <td class="el-month-table__cell" :class="getCellStyle(cell)" v-for="(cell, key) in row" :key="key">
           <div class="el-month-table__cell-inner">
-            <a class="el-month-table__cell-text">{{ t('el.datepicker.months.' + months[cell.text]) }}</a>
+            <a class="el-month-table__cell-text">{{ t("el.datepicker.months." + months[cell.text]) }}</a>
           </div>
         </td>
       </tr>
@@ -13,272 +18,275 @@
 </template>
 
 <script type="text/babel">
-  import Locale from 'rowinself-ui/src/mixins/locale';
-  import { isDate, range, getDayCountOfMonth, nextDate } from 'rowinself-ui/src/utils/date-util';
-  import { hasClass } from 'rowinself-ui/src/utils/dom';
-  import { arrayFindIndex, coerceTruthyValueToArray, arrayFind } from 'rowinself-ui/src/utils/util';
+import Locale from "rowinself-ui/src/mixins/locale";
+import { isDate, range, getDayCountOfMonth, nextDate } from "rowinself-ui/src/utils/date-util";
+import { hasClass } from "rowinself-ui/src/utils/dom";
+import { arrayFindIndex, coerceTruthyValueToArray, arrayFind } from "rowinself-ui/src/utils/util";
 
-  const datesInMonth = (year, month) => {
-    const numOfDays = getDayCountOfMonth(year, month);
-    const firstDay = new Date(year, month, 1);
-    return range(numOfDays).map(n => nextDate(firstDay, n));
-  };
+// 从 mixins 模块导入工具函数
+import { removeFromArray } from "../mixins/table-mixin";
 
-  const clearDate = (date) => {
-    return new Date(date.getFullYear(), date.getMonth());
-  };
+const datesInMonth = (year, month) => {
+	const numOfDays = getDayCountOfMonth(year, month);
+	const firstDay = new Date(year, month, 1);
+	return range(numOfDays).map((n) => nextDate(firstDay, n));
+};
 
-  const getMonthTimestamp = function(time) {
-    if (typeof time === 'number' || typeof time === 'string') {
-      return clearDate(new Date(time)).getTime();
-    } else if (time instanceof Date) {
-      return clearDate(time).getTime();
-    } else {
-      return NaN;
-    }
-  };
+const clearDate = (date) => {
+	return new Date(date.getFullYear(), date.getMonth());
+};
 
-  // remove the first element that satisfies `pred` from arr
-  // return a new array if modification occurs
-  // return the original array otherwise
-  const removeFromArray = function(arr, pred) {
-    const idx = typeof pred === 'function' ? arrayFindIndex(arr, pred) : arr.indexOf(pred);
-    return idx >= 0 ? [...arr.slice(0, idx), ...arr.slice(idx + 1)] : arr;
-  };
-  export default {
-    mixins: [Locale],
+const getMonthTimestamp = function(time) {
+	if (typeof time === "number" || typeof time === "string") {
+		return clearDate(new Date(time)).getTime();
+	} else if (time instanceof Date) {
+		return clearDate(time).getTime();
+	} else {
+		return NaN;
+	}
+};
 
-    props: {
-      disabledDate: {
-        type: Function
-      },
-      value: {
-        type: [Date, String, Number, Array]
-      },
-      selectionMode: {
-        default: 'month',
-        type: String,
-        validator(val) {
-          return ['month', 'months', 'range'].indexOf(val) > -1;
-        }
-      },
-      minDate: {
-        type: [Date, String, Number]
-      },
+export default {
+	mixins: [Locale],
 
-      maxDate: {
-        type: [Date, String, Number]
-      },
-      defaultValue: {
-        validator(val) {
-          // null or valid Date Object
-          return val === null || isDate(val) || (Array.isArray(val) && val.every(isDate));
-        }
-      },
-      date: {
-        type: Date
-      },
-      rangeState: {
-        default() {
-          return {
-            endDate: null,
-            selecting: false
-          };
-        },
-        type: Object
-      }
-    },
+	props: {
+		disabledDate: {
+			type: Function,
+		},
+		value: {
+			type: [Date, String, Number, Array],
+		},
+		selectionMode: {
+			default: "month",
+			type: String,
+			validator(val) {
+				return ["month", "months", "range"].indexOf(val) > -1;
+			},
+		},
+		minDate: {
+			type: [Date, String, Number],
+		},
 
-    data() {
-      return {
-        months: ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'],
-        tableRows: [ [], [], [] ],
-        lastRow: null,
-        lastColumn: null
-      };
-    },
+		maxDate: {
+			type: [Date, String, Number],
+		},
+		defaultValue: {
+			validator(val) {
+				// null or valid Date Object
+				return val === null || isDate(val) || (Array.isArray(val) && val.every(isDate));
+			},
+		},
+		date: {
+			type: Date,
+		},
+		rangeState: {
+			default() {
+				return {
+					endDate: null,
+					selecting: false,
+				};
+			},
+			type: Object,
+		},
+	},
 
-    computed: {
-      rows() {
-        // TODO: refactory rows / getCellClasses
-        const rows = this.tableRows;
-        const disabledDate = this.disabledDate;
-        const selectedDate = [];
-        const now = getMonthTimestamp(new Date());
+	data() {
+		return {
+			months: ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"],
+			tableRows: [[], [], []],
+			lastRow: null,
+			lastColumn: null,
+		};
+	},
 
-        for (let i = 0; i < 3; i++) {
-          const row = rows[i];
-          for (let j = 0; j < 4; j++) {
-            let cell = row[j];
-            if (!cell) {
-              cell = { row: i, column: j, type: 'normal', inRange: false, start: false, end: false };
-            }
+	computed: {
+		rows() {
+			// TODO: refactory rows / getCellClasses
+			const rows = this.tableRows;
+			const disabledDate = this.disabledDate;
+			const selectedDate = [];
+			const now = getMonthTimestamp(new Date());
 
-            cell.type = 'normal';
+			for (let i = 0; i < 3; i++) {
+				const row = rows[i];
+				for (let j = 0; j < 4; j++) {
+					let cell = row[j];
+					if (!cell) {
+						cell = { row: i, column: j, type: "normal", inRange: false, start: false, end: false };
+					}
 
-            const index = i * 4 + j;
-            const time = new Date(this.date.getFullYear(), index).getTime();
-            cell.inRange = time >= getMonthTimestamp(this.minDate) && time <= getMonthTimestamp(this.maxDate);
-            cell.start = this.minDate && time === getMonthTimestamp(this.minDate);
-            cell.end = this.maxDate && time === getMonthTimestamp(this.maxDate);
-            const isToday = time === now;
+					cell.type = "normal";
 
-            if (isToday) {
-              cell.type = 'today';
-            }
-            cell.text = index;
-            let cellDate = new Date(time);
-            cell.disabled = typeof disabledDate === 'function' && disabledDate(cellDate);
-            cell.selected = arrayFind(selectedDate, date => date.getTime() === cellDate.getTime());
+					const index = i * 4 + j;
+					const time = new Date(this.date.getFullYear(), index).getTime();
+					cell.inRange = time >= getMonthTimestamp(this.minDate) && time <= getMonthTimestamp(this.maxDate);
+					cell.start = this.minDate && time === getMonthTimestamp(this.minDate);
+					cell.end = this.maxDate && time === getMonthTimestamp(this.maxDate);
+					const isToday = time === now;
 
-            this.$set(row, j, cell);
-          }
-        }
-        return rows;
-      }
-    },
+					if (isToday) {
+						cell.type = "today";
+					}
+					cell.text = index;
+					let cellDate = new Date(time);
+					cell.disabled = typeof disabledDate === "function" && disabledDate(cellDate);
+					cell.selected = arrayFind(selectedDate, (date) => date.getTime() === cellDate.getTime());
 
-    watch: {
-      'rangeState.endDate'(newVal) {
-        this.markRange(this.minDate, newVal);
-      },
+					this.$set(row, j, cell);
+				}
+			}
+			return rows;
+		},
+	},
 
-      minDate(newVal, oldVal) {
-        if (getMonthTimestamp(newVal) !== getMonthTimestamp(oldVal)) {
-          this.markRange(this.minDate, this.maxDate);
-        }
-      },
+	watch: {
+		"rangeState.endDate"(newVal) {
+			this.markRange(this.minDate, newVal);
+		},
 
-      maxDate(newVal, oldVal) {
-        if (getMonthTimestamp(newVal) !== getMonthTimestamp(oldVal)) {
-          this.markRange(this.minDate, this.maxDate);
-        }
-      }
-    },
+		minDate(newVal, oldVal) {
+			if (getMonthTimestamp(newVal) !== getMonthTimestamp(oldVal)) {
+				this.markRange(this.minDate, this.maxDate);
+			}
+		},
 
-    methods: {
-      cellMatchesDate(cell, date) {
-        const value = new Date(date);
-        return this.date.getFullYear() === value.getFullYear() && Number(cell.text) === value.getMonth();
-      },
-      getCellStyle(cell) {
-        const style = {};
-        const year = this.date.getFullYear();
-        const today = new Date();
-        const month = cell.text;
-        const defaultValue = this.defaultValue ? Array.isArray(this.defaultValue) ? this.defaultValue : [this.defaultValue] : [];
-        style['is-disabled'] = typeof this.disabledDate === 'function'
-          ? datesInMonth(year, month).every(this.disabledDate)
-          : false;
-        style['is-current'] = arrayFindIndex(coerceTruthyValueToArray(this.value), date => date.getFullYear() === year && date.getMonth() === month) >= 0;
-        style['is-today'] = today.getFullYear() === year && today.getMonth() === month;
-        style['is-default'] = defaultValue.some(date => this.cellMatchesDate(cell, date));
+		maxDate(newVal, oldVal) {
+			if (getMonthTimestamp(newVal) !== getMonthTimestamp(oldVal)) {
+				this.markRange(this.minDate, this.maxDate);
+			}
+		},
+	},
 
-        if (cell.inRange) {
-          style['is-in-range'] = true;
+	methods: {
+		cellMatchesDate(cell, date) {
+			const value = new Date(date);
+			return this.date.getFullYear() === value.getFullYear() && Number(cell.text) === value.getMonth();
+		},
+		getCellStyle(cell) {
+			const style = {};
+			const year = this.date.getFullYear();
+			const today = new Date();
+			const month = cell.text;
+			const defaultValue = this.defaultValue
+				? Array.isArray(this.defaultValue)
+					? this.defaultValue
+					: [this.defaultValue]
+				: [];
+			style["is-disabled"] =
+				typeof this.disabledDate === "function" ? datesInMonth(year, month).every(this.disabledDate) : false;
+			style["is-current"] =
+				arrayFindIndex(
+					coerceTruthyValueToArray(this.value),
+					(date) => date.getFullYear() === year && date.getMonth() === month
+				) >= 0;
+			style["is-today"] = today.getFullYear() === year && today.getMonth() === month;
+			style["is-default"] = defaultValue.some((date) => this.cellMatchesDate(cell, date));
 
-          if (cell.start) {
-            style['is-start-date'] = true;
-          }
+			if (cell.inRange) {
+				style["is-in-range"] = true;
 
-          if (cell.end) {
-            style['is-end-date'] = true;
-          }
-        }
-        return style;
-      },
-      getMonthOfCell(month) {
-        const year = this.date.getFullYear();
-        return new Date(year, month, 1);
-      },
-      markRange(minDate, maxDate) {
-        minDate = getMonthTimestamp(minDate);
-        maxDate = getMonthTimestamp(maxDate) || minDate;
-        [minDate, maxDate] = [Math.min(minDate, maxDate), Math.max(minDate, maxDate)];
-        const rows = this.rows;
-        for (let i = 0, k = rows.length; i < k; i++) {
-          const row = rows[i];
-          for (let j = 0, l = row.length; j < l; j++) {
+				if (cell.start) {
+					style["is-start-date"] = true;
+				}
 
-            const cell = row[j];
-            const index = i * 4 + j;
-            const time = new Date(this.date.getFullYear(), index).getTime();
+				if (cell.end) {
+					style["is-end-date"] = true;
+				}
+			}
+			return style;
+		},
+		getMonthOfCell(month) {
+			const year = this.date.getFullYear();
+			return new Date(year, month, 1);
+		},
+		markRange(minDate, maxDate) {
+			minDate = getMonthTimestamp(minDate);
+			maxDate = getMonthTimestamp(maxDate) || minDate;
+			[minDate, maxDate] = [Math.min(minDate, maxDate), Math.max(minDate, maxDate)];
+			const rows = this.rows;
+			for (let i = 0, k = rows.length; i < k; i++) {
+				const row = rows[i];
+				for (let j = 0, l = row.length; j < l; j++) {
+					const cell = row[j];
+					const index = i * 4 + j;
+					const time = new Date(this.date.getFullYear(), index).getTime();
 
-            cell.inRange = minDate && time >= minDate && time <= maxDate;
-            cell.start = minDate && time === minDate;
-            cell.end = maxDate && time === maxDate;
-          }
-        }
-      },
-      handleMouseMove(event) {
-        if (!this.rangeState.selecting) return;
+					cell.inRange = minDate && time >= minDate && time <= maxDate;
+					cell.start = minDate && time === minDate;
+					cell.end = maxDate && time === maxDate;
+				}
+			}
+		},
+		handleMouseMove(event) {
+			if (!this.rangeState.selecting) return;
 
-        let target = event.target;
-        if (target.tagName === 'A') {
-          target = target.parentNode.parentNode;
-        }
-        if (target.tagName === 'DIV') {
-          target = target.parentNode;
-        }
-        if (target.tagName !== 'TD') return;
+			let target = event.target;
+			if (target.tagName === "A") {
+				target = target.parentNode.parentNode;
+			}
+			if (target.tagName === "DIV") {
+				target = target.parentNode;
+			}
+			if (target.tagName !== "TD") return;
 
-        const row = target.parentNode.rowIndex;
-        const column = target.cellIndex;
-        // can not select disabled date
-        if (this.rows[row][column].disabled) return;
+			const row = target.parentNode.rowIndex;
+			const column = target.cellIndex;
+			// can not select disabled date
+			if (this.rows[row][column].disabled) return;
 
-        // only update rangeState when mouse moves to a new cell
-        // this avoids frequent Date object creation and improves performance
-        if (row !== this.lastRow || column !== this.lastColumn) {
-          this.lastRow = row;
-          this.lastColumn = column;
-          this.$emit('changerange', {
-            minDate: this.minDate,
-            maxDate: this.maxDate,
-            rangeState: {
-              selecting: true,
-              endDate: this.getMonthOfCell(row * 4 + column)
-            }
-          });
-        }
-      },
-      handleMonthTableClick(event) {
-        let target = event.target;
-        if (target.tagName === 'A') {
-          target = target.parentNode.parentNode;
-        }
-        if (target.tagName === 'DIV') {
-          target = target.parentNode;
-        }
-        if (target.tagName !== 'TD') return;
-        if (hasClass(target, 'is-disabled')) return;
-        const column = target.cellIndex;
-        const row = target.parentNode.rowIndex;
-        const month = row * 4 + column;
-        const newDate = this.getMonthOfCell(month);
-        if (this.selectionMode === 'range') {
-          if (!this.rangeState.selecting) {
-            this.$emit('pick', {minDate: newDate, maxDate: null});
-            this.rangeState.selecting = true;
-          } else {
-            if (newDate >= this.minDate) {
-              this.$emit('pick', {minDate: this.minDate, maxDate: newDate});
-            } else {
-              this.$emit('pick', {minDate: newDate, maxDate: this.minDate});
-            }
-            this.rangeState.selecting = false;
-          }
-        } else if (this.selectionMode === 'months') {
-          const value = this.value || [];
-          const year = this.date.getFullYear();
-          const newValue = arrayFindIndex(value, date => date.getFullYear() === year && date.getMonth() === month) >= 0
-            ? removeFromArray(value, date => date.getTime() === newDate.getTime())
-            : [...value, newDate];
-          this.$emit('pick', newValue);
-        } else {
-          this.$emit('pick', month);
-        }
-      }
-    }
-  };
+			// only update rangeState when mouse moves to a new cell
+			// this avoids frequent Date object creation and improves performance
+			if (row !== this.lastRow || column !== this.lastColumn) {
+				this.lastRow = row;
+				this.lastColumn = column;
+				this.$emit("changerange", {
+					minDate: this.minDate,
+					maxDate: this.maxDate,
+					rangeState: {
+						selecting: true,
+						endDate: this.getMonthOfCell(row * 4 + column),
+					},
+				});
+			}
+		},
+		handleMonthTableClick(event) {
+			let target = event.target;
+			if (target.tagName === "A") {
+				target = target.parentNode.parentNode;
+			}
+			if (target.tagName === "DIV") {
+				target = target.parentNode;
+			}
+			if (target.tagName !== "TD") return;
+			if (hasClass(target, "is-disabled")) return;
+			const column = target.cellIndex;
+			const row = target.parentNode.rowIndex;
+			const month = row * 4 + column;
+			const newDate = this.getMonthOfCell(month);
+			if (this.selectionMode === "range") {
+				if (!this.rangeState.selecting) {
+					this.$emit("pick", { minDate: newDate, maxDate: null });
+					this.rangeState.selecting = true;
+				} else {
+					if (newDate >= this.minDate) {
+						this.$emit("pick", { minDate: this.minDate, maxDate: newDate });
+					} else {
+						this.$emit("pick", { minDate: newDate, maxDate: this.minDate });
+					}
+					this.rangeState.selecting = false;
+				}
+			} else if (this.selectionMode === "months") {
+				const value = this.value || [];
+				const year = this.date.getFullYear();
+				const newValue =
+					arrayFindIndex(value, (date) => date.getFullYear() === year && date.getMonth() === month) >= 0
+						? removeFromArray(value, (date) => date.getTime() === newDate.getTime())
+						: [...value, newDate];
+				this.$emit("pick", newValue);
+			} else {
+				this.$emit("pick", month);
+			}
+		},
+	},
+};
 </script>

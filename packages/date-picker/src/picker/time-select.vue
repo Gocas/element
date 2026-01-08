@@ -12,54 +12,51 @@
     @focus="handleFocus"
     @keydown.native="handleKeydown"
     :value="displayValue"
-    @input="value => userInput = value"
+    @input="(value) => (userInput = value)"
     @change="handleChange"
     @mouseenter.native="handleMouseEnter"
     @mouseleave.native="showClose = false"
     :validateEvent="false"
-    ref="reference">
-    <i 
-      slot="prefix"
-      class="el-input__icon"
-      :class="triggerClass"
-      @click="handleFocus">
-    </i>
-    <i 
+    ref="reference"
+  >
+    <i slot="prefix" class="el-input__icon" :class="triggerClass" @click="handleFocus"> </i>
+    <i
       slot="suffix"
       class="el-input__icon"
       @click="handleClickIcon"
       :class="[showClose ? '' + clearIcon : '']"
-      v-if="haveTrigger">
+      v-if="haveTrigger"
+    >
     </i>
   </el-input>
 </template>
 
 <script>
-import PickerMixin from './picker-mixin';
-import Panel from '../panel/time-select';
-import ElInput from 'rowinself-ui/packages/input';
+import PickerMixin from "../mixins/picker-mixin";
+import Panel from "../panel/time/time-select";
+import ElInput from "rowinself-ui/packages/input";
 
 export default {
-  name: 'ElTimeSelect',
+	name: "ElTimeSelect",
 
-  components: { ElInput },
-  
-  // 混入通用 Picker 逻辑
-  mixins: [PickerMixin],
+	components: { ElInput },
 
-  componentName: 'ElTimeSelect',
+	// 混入通用 Picker 逻辑
+	mixins: [PickerMixin],
 
-  props: {
-    // 选择器类型，默认为 time-select
-    type: {
-      type: String,
-      default: 'time-select'
-    }
-  },
+	componentName: "ElTimeSelect",
 
-  beforeCreate() {
-    // 固定使用 TimeSelect 面板
-    this.panel = Panel;
-  }
+	props: {
+		// 选择器类型，默认为 time-select
+		type: {
+			type: String,
+			default: "time-select",
+		},
+	},
+
+	beforeCreate() {
+		// 固定使用 TimeSelect 面板
+		this.panel = Panel;
+	},
 };
 </script>

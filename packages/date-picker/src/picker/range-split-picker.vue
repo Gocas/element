@@ -101,24 +101,16 @@ import Clickoutside from "rowinself-ui/src/utils/clickoutside";
 import Emitter from "rowinself-ui/src/mixins/emitter";
 import Popper from "rowinself-ui/src/utils/vue-popper";
 import merge from "rowinself-ui/src/utils/merge";
-import DatePanel from "../panel/date";
-import MonthPanel from "../panel/month";
-import YearPanel from "../panel/year";
-import QuarterPanel from "../panel/quarter";
-import TimePanel from "../panel/time";
+import DatePanel from "../panel/date/date";
+import MonthPanel from "../panel/month/month";
+import YearPanel from "../panel/year/year";
+import QuarterPanel from "../panel/quarter/quarter";
+import TimePanel from "../panel/time/time";
 import { formatDate, parseDate, isDateObject } from "rowinself-ui/src/utils/date-util";
 
-/**
- * 默认日期格式映射表
- */
-const DEFAULT_FORMATS = {
-	date: "yyyy-MM-dd",
-	month: "yyyy-MM",
-	datetime: "yyyy-MM-dd HH:mm:ss",
-	time: "HH:mm:ss",
-	year: "yyyy",
-	quarter: "yyyy-'Q'q",
-};
+// 从核心模块导入常量
+import { DEFAULT_FORMATS } from "../core/constants";
+import { panelFactory } from "../core/panel-factory";
 
 /**
  * 根据类型获取对应的单日期面板组件
