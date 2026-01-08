@@ -104,19 +104,22 @@ export default {
   <el-input
     placeholder="请选择日期"
     suffix-icon="el-icon-date"
-    v-model="input1">
+    v-model="input1" 
+    clearable>
   </el-input>
   <el-input
     placeholder="请输入内容"
     prefix-icon="el-icon-search"
-    v-model="input2">
+    v-model="input2"
+    clearable>
   </el-input>
 </div>
 <div class="demo-input-suffix">
   slot 方式：
   <el-input
     placeholder="请选择日期"
-    v-model="input3">
+    v-model="input3" 
+    clearable>
     <i slot="suffix" class="el-input__icon el-icon-date"></i>
   </el-input>
   <el-input

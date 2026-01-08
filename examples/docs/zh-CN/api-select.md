@@ -86,8 +86,8 @@ export default {
         clearable
         :api="fetch_role_options"
         result-field="data"
-        label-field="abc"
-        value-field="def"
+        value-field="abc"
+        label-field="def"
         :before-fetch="beforeFetch"
         :after-fetch="map_role_options"
 
@@ -112,11 +112,14 @@ export default {
     },
     map_role_options(list) {
       const safe_list = Array.isArray(list) ? list : [];
-      safe_list.unshift({ abc: '所有角色', def: 0 })
-      safe_list.map((item) => ({
-        abc: item && item.name != null ? item.name : '',
-        def: item && item.id != null ? item.id : ''
-      }));
+      safe_list.map((item) => {
+        item.abc=item.id
+        item.def=item.name
+        delete item.id
+        delete item.name
+        return  item
+      });
+      safe_list.unshift({ abc: 0, def: '所有角色' })
       return safe_list
     },
     beforeFetch(params) {

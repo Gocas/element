@@ -2,6 +2,117 @@
 
 @include b(date-range-picker) {
   width: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  @include e(inner) {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    @include m(input) {
+      width: 100%;
+    }
+
+    @include m(icon) {
+      width: 20px;
+    }
+  }
+
+  @include e(separator) {
+    flex-shrink: 0;
+    padding: 0 8px;
+    color: $--color-text-primary;
+    font-size: $--font-size-base;
+    line-height: 1;
+  }
+
+  // 分离面板模式（两个独立输入框）
+  @include m(split-pane) {
+    // 不需要外边框，因为每个输入框都有自己的边框
+    border: none;
+    border-radius: 0;
+
+    .el-date-range-picker__inner {
+      flex: 1;
+    }
+
+    .el-date-range-picker__inner--input {
+      width: 100%;
+
+      .el-input__inner {
+        border: $--input-border;
+        border-radius: $--input-border-radius;
+      }
+
+      &.is-focused .el-input__inner {
+        border-color: $--color-primary;
+      }
+
+      &.is-preview .el-input__inner {
+        color: $--color-text-placeholder;
+      }
+    }
+
+    .el-date-range-picker__separator {
+      padding: 0 8px;
+    }
+  }
+
+  // 禁用状态
+  @include when(disabled) {
+    cursor: not-allowed;
+
+    .el-input__inner {
+      background-color: $--disabled-fill-base;
+      border-color: $--disabled-border-base;
+      color: $--disabled-color-base;
+      cursor: not-allowed;
+    }
+  }
+
+  // 激活状态
+  @include when(active) {
+    .el-input__inner {
+      border-color: $--color-primary;
+    }
+  }
+
+  // 错误状态
+  @include when(error) {
+    .el-input__inner {
+      border-color: $--color-danger;
+    }
+  }
+
+  // 尺寸变体
+  @include m(medium) {
+    .el-input__inner {
+      height: $--input-medium-height;
+      line-height: $--input-medium-height;
+      font-size: $--input-medium-font-size;
+    }
+  }
+
+  @include m(small) {
+    .el-input__inner {
+      height: $--input-small-height;
+      line-height: $--input-small-height;
+      font-size: $--input-small-font-size;
+    }
+  }
+
+  @include m(mini) {
+    .el-input__inner {
+      height: $--input-mini-height;
+      line-height: $--input-mini-height;
+      font-size: $--input-mini-font-size;
+    }
+  }
+
+
 
   &.has-sidebar {
     width: 756px;

@@ -226,7 +226,9 @@ export default {
     >
     <template #bodyCell="{ column, record }">
       <template v-if="column.field === 'role'">
-        {{ record.role.name || '-' }}
+        <div style="background-color: #F5F; padding: 4px 8px; border-radius: 4px;">
+          {{ record.role.name || '-' }}
+        </div>
       </template>
       <template v-if="column.field === 'status'">
         <el-tag size="mini" :type="record.status == 1 ? 'success' : 'danger'">
@@ -318,8 +320,8 @@ export default {
           { title: 'id', field: 'id', align: 'center', width: 50 ,autoSpan: true},
           { title: '用户名', field: 'username', align: 'center', minWidth: 120 ,autoSpan: true},
           { title: '所属角色', field: 'role', align: 'center', minWidth: 150 },
-          { title: '状态', field: 'status', align: 'center', width: 140, autoSpan: true },
-          { title: '最后一次登录时间', field: 'loginTime', align: 'center', minWidth: 180 },
+          { title: '状态', field: 'status', align: 'center', width: 90, autoSpan: true },
+          { title: '最后一次登录时间', field: 'loginTime', align: 'center', width: 180 },
           { title: '登录ip', field: 'loginIp', align: 'center', minWidth: 240 },
           { title: '操作', field: 'action', align: 'center', width: 100, fixed: 'right',
             resizable: false }

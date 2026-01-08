@@ -191,8 +191,7 @@
 </script>
 ```
 :::
-
-### 选择日期范围
+### 选择日期范围(面板分开)
 
 可在一个选择器中便捷地选择一个时间范围
 
@@ -205,6 +204,7 @@
       <el-range-picker
         v-model="value1"
         type="date"
+        :split-pane="true"
         format="yyyy年MM月dd日"
         range-separator="至"
         start-placeholder="开始日期"
@@ -266,32 +266,139 @@
 ```
 :::
 
+### 选择日期范围
+
+可在一个选择器中便捷地选择一个时间范围
+
+:::demo
+```html
+<template>
+  <div class="container">
+    <div class="block">
+      <span class="demonstration">日</span>
+      <el-range-picker
+        v-model="value1"
+        type="date"
+        :split-pane="false"
+        format="yyyy年MM月dd日"
+        range-separator="至"
+        start-placeholder="开始日期"
+        end-placeholder="结束日期">
+      </el-range-picker>
+    </div>
+    <div class="block">
+      <span class="demonstration">周</span>
+      <el-range-picker
+        v-model="value2"
+        type="week"
+        :split-pane="false"
+        format="yyyy 年 第 WW 周"
+        range-separator="至"
+        start-placeholder="开始周"
+        end-placeholder="结束周">
+      </el-range-picker>
+    </div>
+  </div>
+  <div class="container">
+    <div class="block">
+      <span class="demonstration">月</span>
+      <el-range-picker
+        v-model="value3"
+        type="month"
+        :split-pane="false"
+        format="yyyy 年 MM 月"
+        range-separator="至"
+        start-placeholder="开始月份"
+        end-placeholder="结束月份">
+      </el-range-picker>
+    </div>
+    <div class="block">
+      <span class="demonstration">年</span>
+      <el-range-picker
+        v-model="value4"
+        type="year"
+        :split-pane="false"
+        format="yyyy年"
+        range-separator="至"
+        start-placeholder="开始年份"
+        end-placeholder="结束年份">
+      </el-range-picker>
+    </div>
+  </div>
+</template>
+
+<script>
+  export default {
+    data() {
+      return {
+        value1: '',
+        value2: '',
+        value3: '',
+        value4: '',
+        value5: '',
+        value6: ''
+      };
+    }
+  };
+</script>
+```
+:::
+
 ### 选择日期时间范围
 :::demo
 ```html
 <template>
-  <div class="block">
-    <span class="demonstration">时间</span>
-    <el-range-picker
-      v-model="value5"
-      type="time"
-      format="HH:mm:ss"
-      range-separator="至"
-      start-placeholder="开始时间"
-      end-placeholder="结束时间">
-    </el-range-picker>
+  <div class="container">
+    <div class="block">
+      <span class="demonstration">时间</span>
+      <el-range-picker
+        v-model="value5"
+        type="time"
+        format="HH:mm:ss"
+        range-separator="至"
+        start-placeholder="开始时间"
+        end-placeholder="结束时间">
+      </el-range-picker>
+    </div>
+    <div class="block">
+      <span class="demonstration">日期时间</span>
+      <el-range-picker
+        v-model="value6"
+        type="date"
+        show-time
+        format="yyyy年MM月dd日 HH:mm:ss"
+        range-separator="至"
+        start-placeholder="开始日期时间"
+        end-placeholder="结束日期时间">
+      </el-range-picker>
+    </div>
   </div>
-  <div class="block">
-    <span class="demonstration">日期时间</span>
-    <el-range-picker
-      v-model="value6"
-      type="date"
-      show-time
-      format="yyyy年MM月dd日 HH:mm:ss"
-      range-separator="至"
-      start-placeholder="开始日期时间"
-      end-placeholder="结束日期时间">
-    </el-range-picker>
+  <div class="container">
+    <div class="block">
+      <span class="demonstration">时间</span>
+      <el-range-picker
+        v-model="value5"
+        type="time"
+        :split-pane="false"
+        format="HH:mm:ss"
+        range-separator="至"
+        start-placeholder="开始时间"
+        end-placeholder="结束时间">
+      </el-range-picker>
+    </div>
+    <div class="block">
+      <span class="demonstration">日期时间</span>
+      <el-range-picker
+        v-model="value6"
+        type="date"
+        show-time
+        :split-pane="false"
+        format="yyyy年MM月dd日 HH:mm:ss"
+        range-separator="至"
+        start-placeholder="开始日期时间"
+        end-placeholder="结束日期时间">
+      </el-range-picker>
+    </div>
   </div>
 </template>
 
@@ -419,6 +526,7 @@
 | name | 原生属性 | string | — | — |
 | id | 原生属性 | string | — | — |
 | unlink-panels | 在范围选择器里取消两个日期面板之间的联动 | boolean | — | false |
+| split-pane | 在范围选择器里分栏选择 | boolean | — | true |
 | prefix-icon | 自定义头部图标的类名 | string | — | el-icon-date |
 | clear-icon | 自定义清空图标的类名 | string | — | el-icon-circle-close |
 | validate-event | 输入时是否触发表单的校验 | boolean | - | true |
