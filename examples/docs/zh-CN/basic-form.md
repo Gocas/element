@@ -75,7 +75,9 @@
 						field: "category",
 						component: "Select",
 						label: "分类",
+						defaultValue: ["A"],
 						componentProps: {
+							multiple: true,
 							placeholder: "请选择分类",
 							options: [{ label: "A 类", value: "A" }, { label: "B 类", value: "B" }],
 						},
@@ -115,12 +117,16 @@
 								{
 									value: "zhejiang",
 									label: "浙江",
-									children: [{ value: "hangzhou", label: "杭州" }, { value: "ningbo", label: "宁波" }],
+									children: [
+										{ value: "hangzhou", label: "杭州" }, { value: "ningbo", label: "宁波" }
+									],
 								},
 								{
 									value: "jiangsu",
 									label: "江苏",
-									children: [{ value: "nanjing", label: "南京" }, { value: "suzhou", label: "苏州" }],
+									children: [
+										{ value: "nanjing", label: "南京" }, { value: "suzhou", label: "苏州" }
+									],
 								},
 							],
 						},
@@ -136,17 +142,11 @@
 						field: "gender",
 						label: "性别",
 						colProps: { span: 12 },
-						render: ({ model, field, h }) => {
-							return h(
-								"el-radio-group",
-								{
-									props: { value: model[field] },
-									on: { input: (val) => (model[field] = val) },
-								},
-								[h("el-radio", { props: { label: "male" } }, "男"), h("el-radio", { props: { label: "female" } }, "女")]
-							);
-						},
+						component: "RadioGroup",
 						defaultValue: "male",
+						componentProps: {
+							options: [{ label: "男", value: "male" },{ label: "女", value: "female" }],
+						},
 					},
 					{
 						field: "features",
@@ -176,48 +176,104 @@
 					},
 					{
 						field: "files",
-						label: "上传",
-						render: ({ model, field, h }) => {
-							return h(
-								"el-upload",
-								{
-									props: {
-										action: "https://jsonplaceholder.typicode.com/posts/",
-										fileList: model[field] || [],
-										listType: "text",
-									},
-									on: {
-										success: (response, file, fileList) => (model[field] = fileList),
-										remove: (file, fileList) => (model[field] = fileList),
-									},
-								},
-								[h("el-button", { props: { type: "primary" } }, ["点击上传"])]
-							);
-						},
-						defaultValue: [],
+						label: "上传文件",
+						component:"Upload",
+						componentProps: ({ formModel, schema }) => ({
+							action: "#",
+							accept: "*",
+							multiple: true,
+							limit:3,
+							slot:(h,data)=>{
+								return h('div', [
+									h('el-button', { props: { size: 'small', type: 'primary' } }, '点击上传'),
+									h('div', { slot: 'tip', class: 'el-upload__tip' }, '只能上传3个文件，且总大小不能超过2MB')
+								]);
+							},
+							onExceed: (files, fileList) => {
+								this.$message.warning(`当前限制选择 3 个文件，本次选择了 ${files.length} 个文件，共选择了 ${files.length + fileList.length} 个文件`);
+								console.log('onExceed',files, fileList)
+							},
+							beforeUpload(file) {
+								const isJPG = file.type === 'image/jpeg';
+								const isLt500K = file.size / 1024 / 1024 <= 2;
+								if (!isJPG) {
+									this.$message.error('上传头像图片只能是 JPG 格式!');
+								}
+								if (!isLt500K) {
+									this.$message.error('上传头像图片大小不能超过 2MB!');
+								}
+								return isJPG && isLt500K;
+							},
+							onPreview: (file, fileList) => {
+								console.log('onPreview',file, fileList)
+							},
+							beforeRemove(file, fileList) {
+								return this.$confirm(`确定移除 ${ file.name }？`).then(() => {
+									if (formModel && schema && schema.field) {
+										const idx = formModel[schema.field].indexOf(file.url);
+										if (idx > -1) formModel[schema.field].splice(idx, 1);
+									}
+								});
+							},
+							onSuccess: ({data, file}) => {
+								console.log('onSuccess',data, file)
+								const url = data && data.url ? data.url : "";
+								if (formModel && schema && schema.field) {
+									!formModel[schema.field].includes(url)
+										?	formModel[schema.field].push(url)
+										: null
+								};
+							},
+						})
 					},
-{
+					{
 						field: "fileImg",
-						label: "上传Img",
-						
-						render: ({ model, field, h }) => {
-							return h(
-								"el-upload",
-								{
-									props: {
-										action: "https://jsonplaceholder.typicode.com/posts/",
-										fileList: model[field] || [],
-										listType: "text",
-									},
-									on: {
-										success: (response, file, fileList) => (model[field] = fileList),
-										remove: (file, fileList) => (model[field] = fileList),
-									},
-								},
-								[h("el-button", { props: { type: "primary" } }, ["点击上传"])]
-							);
-						},
-						defaultValue: [],
+						label: "上传Img",	
+						component:"Upload",
+						componentProps: ({ formModel, schema }) => ({
+							action: "#",
+							accept: "image/*",
+							listType: "picture-card",
+							showFileList: true,
+							slot: (h, file ) => {
+								return h('i', { class: 'el-icon-plus avatar-uploader-icon' })
+							},
+							onSuccess: ({data, file}) => {
+								const url = data && data.url ? data.url : "";
+								if (formModel && schema && schema.field) {
+									!formModel[schema.field].includes(url)
+										?	formModel[schema.field].push(url)
+										: null
+								};
+							},
+						}),
+					},
+					{
+						field: "avatar",
+						label: "上传头像",	
+						component:"Upload",
+						componentProps: ({ formModel, schema }) => ({
+							action: "#",
+							accept: "image/*",
+							listType: "picture-card",
+							showFileList: false,
+							avatarMode: true,
+							slot: (h,file) => {
+								console.log('avatar',file)
+								return file.url
+									? h('img', { 
+												attrs: { src: file.url }, 
+												style: { width: '100%', height: '100%' } 
+											}
+										)
+									: h('i', { class: 'el-icon-plus avatar-uploader-icon' });
+							},
+							onSuccess: (res, file) => {
+								const data = res && res.data;
+								const url = data && data.url ? data.url : "";
+								if (formModel && schema && schema.field) formModel[schema.field] = url;
+							},
+						}),
 					},
 				],
 			};
@@ -1106,11 +1162,11 @@
 | `validate`            | `(nameList?: NamePath[]) => Promise<boolean>`                                  | 校验整个表单                                                       |
 | `submit`              | `() => Promise<void>`                                                          | 提交表单                                                           |
 | `scrollToField`       | `(name: NamePath, options?: ScrollOptions) => Promise<void>`                   | 滚动到对应字段位置                                                 |
-| `clearValidate`       | `(name?: string | string[]) => Promise<void>`                                  | 清空校验                                                           |
+| `clearValidate`       | `(name?: string                                                                | string[]) => Promise<void>`                                        | 清空校验                              |
 | `setProps`            | `(formProps: Partial<FormProps>) => Promise<void>`                             | 设置表单 Props（亦可标签传递或初始化 `useForm(props)`）            |
-| `removeSchemaByField` | `(field: string | string[]) => Promise<void>`                                  | 根据 field 删除 Schema                                             |
+| `removeSchemaByField` | `(field: string                                                                | string[]) => Promise<void>`                                        | 根据 field 删除 Schema                |
 | `appendSchemaByField` | `(schema: FormSchema, prefixField?: string, first?: boolean) => Promise<void>` | 插入到指定 `field` 后；未传则插入最后；`first=true` 插入第一个位置 |
-| `updateSchema`        | `(data: Partial<FormSchema> | Partial<FormSchema>[]) => Promise<void>`         | 更新表单的 schema（仅更新传入的部分）                              |
+| `updateSchema`        | `(data: Partial<FormSchema>                                                    | Partial<FormSchema>[]) => Promise<void>`                           | 更新表单的 schema（仅更新传入的部分） |
 
 示例：
 
@@ -1136,7 +1192,7 @@ updateSchema([
 | rules                 | `object`                                | -       | -                              | ElementUI 校验规则对象                                             |
 | labelPosition         | `string`                                | -       | `left`/`right`/`top`           | 标签位置（被 `labelAlign` 覆盖）                                   |
 | labelAlign            | `string`                                | -       | `left`/`right`/`top`/`between` | 标签对齐方式（优先生效）                                           |
-| labelWidth            | `number|string`                         | -       | -                              | 标签宽度，支持数字像素或字符串                                     |
+| labelWidth            | `number                                 | string` | -                              | -                                                                  | 标签宽度，支持数字像素或字符串 |
 | inline                | `boolean`                               | `false` | -                              | 行内表单                                                           |
 | size                  | `string`                                | -       | `medium`/`small`/`mini`        | 统一尺寸，透传到子组件                                             |
 | disabled              | `boolean`                               | `false` | -                              | 全局禁用态                                                         |
@@ -1154,7 +1210,7 @@ updateSchema([
 | rulesMessageJoinLabel | `boolean`                               | `false` | -                              | 校验信息是否拼接标签文本                                           |
 | showAdvancedButton    | `boolean`                               | `false` | -                              | 显示展开/收起按钮，控制高级项                                      |
 | sections              | `boolean`                               | `false` | -                              | 是否启用 sections 分组模式，按嵌套 sections 展开 Schema            |
-| emptySpan             | `number|object`                         | 0       | -                              | 空白占位（暂不支持）                                               |
+| emptySpan             | `number                                 | object` | 0                              | -                                                                  | 空白占位（暂不支持）           |
 | autoAdvancedLine      | `number`                                | 3       | -                              | 未展开时默认保留的行数                                             |
 | alwaysShowLines       | `number`                                | 1       | -                              | 未展开时至少保留的行数                                             |
 | showActionButtonGroup | `boolean`                               | `true`  | -                              | 是否显示提交/重置/高级按钮区域                                     |
@@ -1245,34 +1301,34 @@ fieldMapToTime: [
 
 ### FormSchema
 
-| 属性                   | 类型                                                                                    | 默认值 | 可选值     | 说明                                                                |
-| ---------------------- | --------------------------------------------------------------------------------------- | ------ | ---------- | ------------------------------------------------------------------- |
-| field                  | `string`                                                                                | -      | -          | 字段名                                                              |
-| label                  | `string`                                                                                | -      | -          | 标签名                                                              |
-| subLabel               | `string`                                                                                | -      | -          | 二级标签名灰色                                                      |
-| suffix                 | `string|number|Function`                                                                | -      | -          | 组件后缀内容（支持函数）                                            |
-| changeEvent            | `string`                                                                                | -      | -          | 表单更新事件名称                                                    |
-| helpMessage            | `string , string[]`                                                                     | -      | -          | 标签名右侧温馨提示                                                  |
-| helpComponentProps     | `HelpComponentProps`                                                                    | -      | -          | 标签名右侧温馨提示组件 props,见下方 HelpComponentProps              |
-| labelWidth             | `string , number`                                                                       | -      | -          | 覆盖统一设置的 labelWidth                                           |
-| disabledLabelWidth     | `boolean`                                                                               | false  | true/false | 禁用 form 全局设置的 labelWidth,自己手动设置 labelCol 和 wrapperCol |
-| component              | `string`                                                                                | -      | -          | 组件类型，见下方 ComponentType                                      |
-| componentProps         | `object|Function`                                                                       | -      | -          | 组件 props 或返回 props 的函数                                      |
-| rules                  | `ValidationRule[]`                                                                      | -      | -          | 校验规则,见下方 ValidationRule                                      |
-| required               | `boolean|Function`                                                                      | -      | -          | 是否必填（渲染必填标识），不自动转化 rules                          |
-| rulesMessageJoinLabel  | `boolean`                                                                               | false  | -          | 校验信息是否加入 label                                              |
-| itemProps              | `any`                                                                                   | -      | -          | 参考下方 FormItem                                                   |
-| colProps               | `ColEx`                                                                                 | -      | -          | 参考上方 actionColOptions                                           |
-| defaultValue           | `any`                                                                                   | -      | -          | 组件初始值，用于生成内部模型                                        |
-| render                 | `(renderCallbackParams: RenderCallbackParams) => VNode / VNode[] / string`              | -      | -          | 自定义渲染组件                                                      |
-| renderColContent       | `(renderCallbackParams: RenderCallbackParams) => VNode / VNode[] / string`              | -      | -          | 自定义渲染组件（需要自行包含 formItem）                             |
-| renderComponentContent | `(renderCallbackParams: RenderCallbackParams) => any / string`                          | -      | -          | 自定义渲染组内部的 slot                                             |
-| slot                   | `string`                                                                                | -      | -          | 自定义 slot，渲染组件                                               |
-| colSlot                | `string`                                                                                | -      | -          | 自定义 slot，渲染组件 （需要自行包含 formItem）                     |
-| show                   | `boolean / ((renderCallbackParams: RenderCallbackParams) => boolean)`                   | -      | -          | 动态判断当前组件是否显示，css 控制，不会删除 dom                    |
-| ifShow                 | `boolean / ((renderCallbackParams: RenderCallbackParams) => boolean)`                   | -      | -          | 动态判断当前组件是否显示，js 控制，会删除 dom                       |
-| dynamicDisabled        | `boolean / ((renderCallbackParams: RenderCallbackParams) => boolean)`                   | -      | -          | 动态判断当前组件是否禁用                                            |
-| dynamicRules           | `ValidationRule[] / ((renderCallbackParams: RenderCallbackParams) => ValidationRule[])` | -      | -          | 动态返回当前组件的校验规则                                          |
+| 属性                   | 类型                                                                                    | 默认值    | 可选值     | 说明                                                                |
+| ---------------------- | --------------------------------------------------------------------------------------- | --------- | ---------- | ------------------------------------------------------------------- |
+| field                  | `string`                                                                                | -         | -          | 字段名                                                              |
+| label                  | `string`                                                                                | -         | -          | 标签名                                                              |
+| subLabel               | `string`                                                                                | -         | -          | 二级标签名灰色                                                      |
+| suffix                 | `string                                                                                 | number    | Function`  | -                                                                   | -                                          | 组件后缀内容（支持函数） |
+| changeEvent            | `string`                                                                                | -         | -          | 表单更新事件名称                                                    |
+| helpMessage            | `string , string[]`                                                                     | -         | -          | 标签名右侧温馨提示                                                  |
+| helpComponentProps     | `HelpComponentProps`                                                                    | -         | -          | 标签名右侧温馨提示组件 props,见下方 HelpComponentProps              |
+| labelWidth             | `string , number`                                                                       | -         | -          | 覆盖统一设置的 labelWidth                                           |
+| disabledLabelWidth     | `boolean`                                                                               | false     | true/false | 禁用 form 全局设置的 labelWidth,自己手动设置 labelCol 和 wrapperCol |
+| component              | `string`                                                                                | -         | -          | 组件类型，见下方 ComponentType                                      |
+| componentProps         | `object                                                                                 | Function` | -          | -                                                                   | 组件 props 或返回 props 的函数             |
+| rules                  | `ValidationRule[]`                                                                      | -         | -          | 校验规则,见下方 ValidationRule                                      |
+| required               | `boolean                                                                                | Function` | -          | -                                                                   | 是否必填（渲染必填标识），不自动转化 rules |
+| rulesMessageJoinLabel  | `boolean`                                                                               | false     | -          | 校验信息是否加入 label                                              |
+| itemProps              | `any`                                                                                   | -         | -          | 参考下方 FormItem                                                   |
+| colProps               | `ColEx`                                                                                 | -         | -          | 参考上方 actionColOptions                                           |
+| defaultValue           | `any`                                                                                   | -         | -          | 组件初始值，用于生成内部模型                                        |
+| render                 | `(renderCallbackParams: RenderCallbackParams) => VNode / VNode[] / string`              | -         | -          | 自定义渲染组件                                                      |
+| renderColContent       | `(renderCallbackParams: RenderCallbackParams) => VNode / VNode[] / string`              | -         | -          | 自定义渲染组件（需要自行包含 formItem）                             |
+| renderComponentContent | `(renderCallbackParams: RenderCallbackParams) => any / string`                          | -         | -          | 自定义渲染组内部的 slot                                             |
+| slot                   | `string`                                                                                | -         | -          | 自定义 slot，渲染组件                                               |
+| colSlot                | `string`                                                                                | -         | -          | 自定义 slot，渲染组件 （需要自行包含 formItem）                     |
+| show                   | `boolean / ((renderCallbackParams: RenderCallbackParams) => boolean)`                   | -         | -          | 动态判断当前组件是否显示，css 控制，不会删除 dom                    |
+| ifShow                 | `boolean / ((renderCallbackParams: RenderCallbackParams) => boolean)`                   | -         | -          | 动态判断当前组件是否显示，js 控制，会删除 dom                       |
+| dynamicDisabled        | `boolean / ((renderCallbackParams: RenderCallbackParams) => boolean)`                   | -         | -          | 动态判断当前组件是否禁用                                            |
+| dynamicRules           | `ValidationRule[] / ((renderCallbackParams: RenderCallbackParams) => ValidationRule[])` | -         | -          | 动态返回当前组件的校验规则                                          |
 
 **RenderCallbackParams**
 

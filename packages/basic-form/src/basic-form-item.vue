@@ -21,9 +21,9 @@
         <span style="margin-left:8px;color:#909399;">{{ schema.subLabel }}</span>
       </template>
       <!-- 优先：解析具名插槽对应的渲染函数，使用 RenderVNode 渲染 -->
-      <RenderVNode v-if="schema.slot && resolveSlotRender(schema)" :render-fn="resolveSlotRender(schema)" />
+      <RenderVNode v-if="isSlotName(schema) && resolveSlotRender(schema)" :render-fn="resolveSlotRender(schema)" />
       <!-- 其次：直接渲染具名插槽，透传 model 与 field -->
-      <slot v-else-if="schema.slot" :name="schema.slot" :model="formModel" :field="schema.field" ></slot>
+      <slot v-else-if="isSlotName(schema)" :name="schema.slot" :model="formModel" :field="schema.field" ></slot>
       <!-- 其三：使用 schema.render(h,ctx) 渲染自定义内容 -->
       <RenderVNode v-else-if="schema.render" :render-fn="(h) => schema.render(itemCtx)" />
       <!-- 默认：按 componentTag 生成具体组件，v-model 双向绑定到 formModel[field] -->
@@ -126,6 +126,8 @@ export default {
       const mergedProps = this.getComponentPropsMerged(schema);
       const extractedListeners = this.extractEventListeners(mergedProps);
       Object.keys(extractedListeners).forEach((listenerKey) => { if (listenerKey in mergedProps) delete mergedProps[listenerKey]; });
+      // 剔除 slot 属性，防止其作为 HTML 属性渲染，因为它已被用于生成插槽
+      if ('slot' in mergedProps) delete mergedProps.slot;
       return mergedProps;
     },
     /**

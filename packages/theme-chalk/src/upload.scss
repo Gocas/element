@@ -7,6 +7,7 @@
   text-align: center;
   cursor: pointer;
   outline: none;
+  position: relative;
 
   @include e(input) {
     display: none;
@@ -15,7 +16,8 @@
   @include e(tip) {
     font-size: $--font-size-medium;
     color: $--color-text-regular;
-    margin-top: 7px;
+    margin-top: 3px;
+    line-height: 1em;
   }
 
   iframe {
@@ -30,7 +32,7 @@
   /* 照片墙模式 */
   @include m(picture-card) {
     background-color: #fbfdff;
-    border: 1px dashed #c0ccda;
+    border: 1.5px dashed #c0ccda;
     border-radius: 6px;
     box-sizing: border-box;
     width: 128px;
@@ -38,6 +40,8 @@
     cursor: pointer;
     line-height: 126px;
     vertical-align: top;
+    overflow: hidden;
+    position: relative;
 
     i {
       font-size: #{$--font-size-base * 1.5};
@@ -49,6 +53,60 @@
       border-color: $--color-primary;
       color: $--color-primary;
     }
+  }
+
+  /* 有内容时边框改为实线 */
+  &.has-content {
+    border-style: solid;
+    border-color: #c0ccda;
+
+    &:hover {
+      border-color: $--color-primary;
+    }
+  }
+
+  /* 悬浮状态下显示操作按钮遮罩（适用于所有模式） */
+  &.is-hovering {
+    .el-upload__actions {
+      opacity: 1;
+    }
+  }
+
+  /* 头像/照片卡片模式下的操作按钮遮罩层 */
+  @include e(actions) {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    left: 0;
+    top: 0;
+    cursor: default;
+    text-align: center;
+    color: #fff;
+    opacity: 0;
+    font-size: 20px;
+    background-color: rgba(0, 0, 0, .5);
+    transition: opacity .3s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1;
+
+    span {
+      cursor: pointer;
+      margin: 0 8px;
+      
+      &:hover {
+        color: $--color-primary;
+      }
+    }
+  }
+
+  @include e(action-replace) {
+    display: inline-block;
+  }
+
+  @include e(action-delete) {
+    display: inline-block;
   }
 
   &:focus {

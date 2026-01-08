@@ -65,6 +65,21 @@ export default {
       if (component === 'MonthPicker') mergedProps.type = mergedProps.type || 'month';
       if (component === 'RangePicker') mergedProps.type = mergedProps.type || 'daterange';
       if (component === 'WeekPicker') mergedProps.type = mergedProps.type || 'week';
+
+      // 针对 Upload 组件，如果未提供 httpRequest，则注入默认模拟实现
+      if ((component === 'Upload' || component === 'el-upload') && !mergedProps.httpRequest) {
+        mergedProps.httpRequest = (options) => {
+          try {
+            const file = options && options.file;
+            const url = file ? URL.createObjectURL(file) : '';
+            return Promise.resolve({ data: { url }, file });
+          } catch (err) {
+            if (options && typeof options.onError === 'function') options.onError(err);
+            return Promise.reject(err);
+          }
+        };
+      }
+
       return mergedProps;
     },
     /**
@@ -153,11 +168,15 @@ export default {
       };
       return map[name] || name || 'el-input';
     },
+    isSlotName(schema) {
+      return schema && typeof schema.slot === 'string';
+    },
     /**
      * 生成组件内部插槽内容：
      * - options 生成 select/radio/checkbox 等的默认插槽
      * - 支持 renderComponentContent() 返回自定义插槽渲染函数
      * - 支持 schema.suffix 作为 suffix 插槽
+     * - 新增：支持 schema.slot 为函数时作为 default 插槽
      *
      * @param {Object} schema 单个表单项 schema
      * @returns {Object} slots 映射
@@ -166,8 +185,14 @@ export default {
       const slots = schema && schema.renderComponentContent
         ? (() => { try { return (schema.renderComponentContent({ model: this.formModel, field: schema.field }) || {}); } catch (err) { console.error('[ElBasicFormItem/renderComponentContent] renderComponentContent fn error:', err); return {}; } })()
         : {};
+      
+      // 获取合并后的 props，以便访问 componentProps 中定义的 slot 和 options
+      const mergedProps = this.getComponentPropsMerged(schema);
       const componentType = schema && schema.component;
-      const options = (schema && schema.options) || (schema && schema.componentProps && schema.componentProps.options) || [];
+      
+      // 优先使用 schema.options，其次使用 mergedProps.options
+      const options = (schema && schema.options) || mergedProps.options || [];
+      
       const createElement = this.$createElement;
       const slotChildren = [];
       if (Array.isArray(options) && options.length) {
@@ -188,6 +213,20 @@ export default {
         }
       }
       if (slotChildren.length) slots.default = () => slotChildren;
+      
+      // 处理 Upload 的 slot
+      // 优先使用 schema.slot (如果是函数)，其次使用 mergedProps.slot
+      const schemaSlotFn = schema && typeof schema.slot === 'function' ? schema.slot : null;
+      const propsSlotFn = mergedProps && typeof mergedProps.slot === 'function' ? mergedProps.slot : null;
+      const uploadSlotFn = schemaSlotFn || propsSlotFn;
+
+      if (uploadSlotFn && (componentType === 'Upload' || componentType === 'el-upload')) {
+        slots.default = (ctx) => {
+          const url = (ctx.model && ctx.field) ? (Array.isArray(ctx.model[ctx.field]) ? null : ctx.model[ctx.field] || null) : null;
+          return uploadSlotFn(ctx.h, Object.assign({}, ctx, { url }));
+        };
+      }
+
       if (schema && schema.suffix) {
         const suffix = schema.suffix;
         slots.suffix = typeof suffix === 'function' ? (ctx) => { try { return suffix(this.itemCtx); } catch (err) { console.error('[ElBasicFormItem/renderComponentContent] suffix fn error:', err); return null; } } : suffix;
