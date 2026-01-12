@@ -1,26 +1,24 @@
 <template>
-  <transition name="el-slide-up" @after-leave="$emit('dodestroy')">
-    <div
-      v-show="visible"
-      class="el-picker-panel el-date-range-picker el-popper"
+  <transition name="el-slide-up" @after-enter="handleEnter" @after-leave="handleLeave">
+    <div 
+      v-show="visible" 
+      class="el-picker-panel el-date-range-picker el-popper" 
       :class="[
         {
           'has-sidebar': $slots.sidebar || (shortcuts && shortcuts.length),
           'has-time': showTime,
         },
         popperClass,
-      ]"
-    >
+    ]">
       <div class="el-picker-panel__body-wrapper">
         <slot name="sidebar" class="el-picker-panel__sidebar"></slot>
         <div class="el-picker-panel__sidebar" v-if="shortcuts && shortcuts.length">
-          <button
-            type="button"
-            class="el-picker-panel__shortcut"
-            v-for="(shortcut, key) in shortcuts"
+          <button 
+            type="button" 
+            class="el-picker-panel__shortcut" 
+            v-for="(shortcut, key) in shortcuts" 
             :key="key"
-            @click="handleShortcutClick(shortcut)"
-          >
+            @click="handleShortcutClick(shortcut)">
             {{ shortcut.text }}
           </button>
         </div>
@@ -28,44 +26,40 @@
           <div class="el-picker-panel__content el-date-range-picker__content is-left">
             <div class="el-date-range-picker__content-part" @mousedown.prevent>
               <div class="el-date-range-picker__header">
-                <slot
-                  name="left-header"
-                  :year="leftYear"
-                  :month="leftMonth"
+                <slot 
+                  name="left-header" 
+                  :year="leftYear" 
+                  :month="leftMonth" 
                   :year-options="leftYearOptions"
-                  :month-options="monthOptions"
+                  :month-options="monthOptions" 
                   :handle-year-change="handleLeftYearChange"
-                  :handle-month-change="handleLeftMonthChange"
-                >
+                  :handle-month-change="handleLeftMonthChange">
                   <!-- 年份下拉 -->
                   <span class="el-date-picker__header-label" style="margin: 0 5px">
-                    <el-select
-                      :value="leftYear"
-                      @input="handleLeftYearChange"
-                      size="mini"
-                      filterable
+                    <el-select 
+                      :value="leftYear" 
+                      @input="handleLeftYearChange" 
+                      size="mini" 
+                      filterable 
                       allow-create
-                      default-first-option
-                      :popper-append-to-body="false"
-                      style="width: 110px;"
-                    >
-                      <el-option
-                        v-for="y in leftYearOptions"
-                        :key="y"
+                      default-first-option 
+                      :popper-append-to-body="false" 
+                      style="width: 110px;">
+                      <el-option 
+                        v-for="y in leftYearOptions" 
+                        :key="y" 
                         :value="y"
-                        :label="y + ' ' + t('el.datepicker.year')"
-                      />
+                        :label="y + ' ' + t('el.datepicker.year')" />
                     </el-select>
                   </span>
                   <!-- 月份下拉 -->
                   <span class="el-date-picker__header-label" style="margin: 0 5px">
-                    <el-select
-                      :value="leftMonth"
-                      @input="handleLeftMonthChange"
-                      size="mini"
+                    <el-select 
+                      :value="leftMonth" 
+                      @input="handleLeftMonthChange" 
+                      size="mini" 
                       :popper-append-to-body="false"
-                      style="width: 90px;"
-                    >
+                      style="width: 90px;">
                       <el-option v-for="m in monthOptions" :key="m.value" :value="m.value" :label="m.label" />
                     </el-select>
                   </span>
@@ -75,74 +69,68 @@
                   </el-button>
                 </slot>
               </div>
-              <date-table
-                selection-mode="range"
-                :date="leftDate"
-                :default-value="defaultValue"
+              <date-table 
+                selection-mode="range" 
+                :date="leftDate" 
+                :default-value="defaultValue" 
                 :min-date="minDate"
-                :max-date="maxDate"
-                :range-state="rangeState"
-                :disabled-date="disabledDate"
+                :max-date="maxDate" 
+                :range-state="rangeState" 
+                :disabled-date="disabledDate" 
                 :cell-class-name="cellClassName"
-                @changerange="handleChangeRange"
-                :first-day-of-week="firstDayOfWeek"
-                @pick="handleRangePick"
-              />
+                @changerange="handleChangeRange" 
+                :first-day-of-week="firstDayOfWeek" 
+                @pick="handleRangePick" />
             </div>
             <div class="el-date-range-picker__time-part" v-if="showTime" @mousedown.prevent>
               <div class="el-time-panel__content" :class="{ 'has-seconds': showSeconds }">
-                <time-spinner
-                  ref="minSpinner"
-                  :show-seconds="showSeconds"
-                  :am-pm-mode="amPmMode"
+                <time-spinner 
+                  ref="minSpinner" 
+                  :show-seconds="showSeconds" 
+                  :am-pm-mode="amPmMode" 
                   @change="handleMinTimePick"
-                  :arrow-control="arrowControl"
-                  :date="minDate || leftDate"
-                />
+                  :arrow-control="arrowControl" 
+                  :date="minDate || leftDate" />
               </div>
             </div>
           </div>
           <div class="el-picker-panel__content el-date-range-picker__content is-right">
             <div class="el-date-range-picker__content-part" @mousedown.prevent>
               <div class="el-date-range-picker__header">
-                <slot
-                  name="right-header"
-                  :year="rightYear"
-                  :month="rightMonth"
+                <slot 
+                  name="right-header" 
+                  :year="rightYear" 
+                  :month="rightMonth" 
                   :year-options="rightYearOptions"
-                  :month-options="monthOptions"
+                  :month-options="monthOptions" 
                   :handle-year-change="handleRightYearChange"
-                  :handle-month-change="handleRightMonthChange"
-                >
+                  :handle-month-change="handleRightMonthChange">
                   <!-- 年份下拉 -->
                   <span class="el-date-picker__header-label" style="margin: 0 5px">
-                    <el-select
-                      :value="rightYear"
-                      @input="handleRightYearChange"
-                      size="mini"
-                      filterable
+                    <el-select 
+                      :value="rightYear" 
+                      @input="handleRightYearChange" 
+                      size="mini" 
+                      filterable 
                       allow-create
-                      default-first-option
-                      :popper-append-to-body="false"
-                      style="width: 110px;"
-                    >
-                      <el-option
-                        v-for="y in rightYearOptions"
-                        :key="y"
+                      default-first-option 
+                      :popper-append-to-body="false" 
+                      style="width: 110px;">
+                      <el-option 
+                        v-for="y in rightYearOptions" 
+                        :key="y" 
                         :value="y"
-                        :label="y + ' ' + t('el.datepicker.year')"
-                      />
+                        :label="y + ' ' + t('el.datepicker.year')" />
                     </el-select>
                   </span>
                   <!-- 月份下拉 -->
                   <span class="el-date-picker__header-label" style="margin: 0 5px">
-                    <el-select
-                      :value="rightMonth"
-                      @input="handleRightMonthChange"
-                      size="mini"
+                    <el-select 
+                      :value="rightMonth" 
+                      @input="handleRightMonthChange" 
+                      size="mini" 
                       :popper-append-to-body="false"
-                      style="width: 90px;"
-                    >
+                      style="width: 90px;">
                       <el-option v-for="m in monthOptions" :key="m.value" :value="m.value" :label="m.label" />
                     </el-select>
                   </span>
@@ -152,30 +140,28 @@
                   </el-button>
                 </slot>
               </div>
-              <date-table
-                selection-mode="range"
-                :date="rightDate"
-                :default-value="defaultValue"
+              <date-table 
+                selection-mode="range" 
+                :date="rightDate" 
+                :default-value="defaultValue" 
                 :min-date="minDate"
-                :max-date="maxDate"
-                :range-state="rangeState"
-                :disabled-date="disabledDate"
+                :max-date="maxDate" 
+                :range-state="rangeState" 
+                :disabled-date="disabledDate" 
                 :cell-class-name="cellClassName"
-                @changerange="handleChangeRange"
-                :first-day-of-week="firstDayOfWeek"
-                @pick="handleRangePick"
-              />
+                @changerange="handleChangeRange" 
+                :first-day-of-week="firstDayOfWeek" 
+                @pick="handleRangePick" />
             </div>
             <div class="el-date-range-picker__time-part" v-if="showTime" @mousedown.prevent>
               <div class="el-time-panel__content" :class="{ 'has-seconds': showSeconds }">
-                <time-spinner
-                  ref="maxSpinner"
-                  :show-seconds="showSeconds"
-                  :am-pm-mode="amPmMode"
+                <time-spinner 
+                  ref="maxSpinner" 
+                  :show-seconds="showSeconds" 
+                  :am-pm-mode="amPmMode" 
                   @change="handleMaxTimePick"
-                  :arrow-control="arrowControl"
-                  :date="maxDate || rightDate"
-                />
+                  :arrow-control="arrowControl" 
+                  :date="maxDate || rightDate" />
               </div>
             </div>
           </div>
@@ -185,13 +171,7 @@
         <el-button size="mini" type="text" class="el-picker-panel__link-btn" @click="handleClear">
           {{ t("el.datepicker.clear") }}
         </el-button>
-        <el-button
-          plain
-          size="mini"
-          class="el-picker-panel__link-btn"
-          :disabled="btnDisabled"
-          @click="handleConfirm(false)"
-        >
+        <el-button plain size="mini" class="el-picker-panel__link-btn" :disabled="btnDisabled" @click="handleConfirm(false)">
           {{ t("el.datepicker.confirm") }}
         </el-button>
       </div>
@@ -239,7 +219,7 @@ export default {
 	components: { TimeSpinner, DateTable, ElInput, ElButton, ElSelect, ElOption },
 	mixins: [Locale],
 
-	data() {
+	data () {
 		return {
 			popperClass: "",
 			value: [],
@@ -276,11 +256,11 @@ export default {
 	},
 
 	computed: {
-		btnDisabled() {
+		btnDisabled () {
 			return !(this.minDate && this.maxDate && !this.selecting && this.isValidValue([this.minDate, this.maxDate]));
 		},
 
-		leftLabel() {
+		leftLabel () {
 			return (
 				this.leftDate.getFullYear() +
 				" " +
@@ -290,7 +270,7 @@ export default {
 			);
 		},
 
-		rightLabel() {
+		rightLabel () {
 			return (
 				this.rightDate.getFullYear() +
 				" " +
@@ -300,31 +280,31 @@ export default {
 			);
 		},
 
-		leftYear() {
+		leftYear () {
 			return this.leftDate.getFullYear();
 		},
 
-		leftMonth() {
+		leftMonth () {
 			return this.leftDate.getMonth();
 		},
 
-		leftMonthDate() {
+		leftMonthDate () {
 			return this.leftDate.getDate();
 		},
 
-		rightYear() {
+		rightYear () {
 			return this.rightDate.getFullYear();
 		},
 
-		rightMonth() {
+		rightMonth () {
 			return this.rightDate.getMonth();
 		},
 
-		rightMonthDate() {
+		rightMonthDate () {
 			return this.rightDate.getDate();
 		},
 
-		timeFormat() {
+		timeFormat () {
 			if (this.format) {
 				return extractTimeFormat(this.format);
 			} else {
@@ -332,7 +312,7 @@ export default {
 			}
 		},
 
-		dateFormat() {
+		dateFormat () {
 			if (this.format) {
 				return extractDateFormat(this.format);
 			} else {
@@ -340,7 +320,7 @@ export default {
 			}
 		},
 
-		enableMonthArrow() {
+		enableMonthArrow () {
 			const nextMonth = (this.leftMonth + 1) % 12;
 			const yearOffset = this.leftMonth + 1 >= 12 ? 1 : 0;
 			return (
@@ -348,22 +328,22 @@ export default {
 			);
 		},
 
-		enableYearArrow() {
+		enableYearArrow () {
 			return (
 				this.unlinkPanels && this.rightYear * 12 + this.rightMonth - (this.leftYear * 12 + this.leftMonth + 1) >= 12
 			);
 		},
 
-		amPmMode() {
+		amPmMode () {
 			if ((this.timeFormat || "").indexOf("A") !== -1) return "A";
 			if ((this.timeFormat || "").indexOf("a") !== -1) return "a";
 			return "";
 		},
-		showSeconds() {
+		showSeconds () {
 			return (this.timeFormat || "").indexOf("ss") !== -1;
 		},
 
-		leftYearOptions() {
+		leftYearOptions () {
 			const year = this.leftYear;
 			const options = [];
 			for (let i = year - 10; i <= year + 10; i++) {
@@ -372,7 +352,7 @@ export default {
 			return options;
 		},
 
-		rightYearOptions() {
+		rightYearOptions () {
 			const year = this.rightYear;
 			const options = [];
 			for (let i = year - 10; i <= year + 10; i++) {
@@ -381,7 +361,7 @@ export default {
 			return options;
 		},
 
-		monthOptions() {
+		monthOptions () {
 			return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((i) => ({
 				value: i - 1,
 				label: this.t(`el.datepicker.month${i}`),
@@ -390,17 +370,17 @@ export default {
 	},
 
 	watch: {
-		minDate(val) {
+		minDate (val) {
 			this.dateUserInput.min = null;
 			this.timeUserInput.min = null;
 		},
 
-		maxDate(val) {
+		maxDate (val) {
 			this.dateUserInput.max = null;
 			this.timeUserInput.max = null;
 		},
 
-		value(newVal) {
+		value (newVal) {
 			if (!newVal) {
 				this.minDate = null;
 				this.maxDate = null;
@@ -427,7 +407,7 @@ export default {
 			}
 		},
 
-		defaultValue(val) {
+		defaultValue (val) {
 			if (!Array.isArray(this.value)) {
 				const [left, right] = calcDefaultValue(val);
 				this.leftDate = left;
@@ -437,19 +417,19 @@ export default {
 	},
 
 	methods: {
-		handleLeftYearChange(year) {
+		handleLeftYearChange (year) {
 			this.leftDate = modifyDate(this.leftDate, year, this.leftMonth, this.leftMonthDate);
 		},
 
-		handleLeftMonthChange(month) {
+		handleLeftMonthChange (month) {
 			this.leftDate = modifyDate(this.leftDate, this.leftYear, month, this.leftMonthDate);
 		},
 
-		handleRightYearChange(year) {
+		handleRightYearChange (year) {
 			this.rightDate = modifyDate(this.rightDate, year, this.rightMonth, this.rightMonthDate);
 		},
 
-		handleRightMonthChange(month) {
+		handleRightMonthChange (month) {
 			this.rightDate = modifyDate(this.rightDate, this.rightYear, month, this.rightMonthDate);
 		},
 
@@ -457,7 +437,7 @@ export default {
 		 * 处理左侧面板今天按钮点击事件
 		 * 设置开始日期为今天
 		 */
-		handleLeftToday() {
+		handleLeftToday () {
 			const now = new Date();
 			// 校验今天是否被禁用
 			if (typeof this.disabledDate === "function" && this.disabledDate(now)) {
@@ -492,7 +472,7 @@ export default {
 		 * 处理右侧面板今天按钮点击事件
 		 * 设置结束日期为今天
 		 */
-		handleRightToday() {
+		handleRightToday () {
 			const now = new Date();
 			// 校验今天是否被禁用
 			if (typeof this.disabledDate === "function" && this.disabledDate(now)) {
@@ -517,7 +497,7 @@ export default {
 			this.$emit("pick", [this.minDate, this.maxDate], true);
 		},
 
-		handleClear() {
+		handleClear () {
 			this.minDate = null;
 			this.maxDate = null;
 			this.leftDate = calcDefaultValue(this.defaultValue)[0];
@@ -525,7 +505,7 @@ export default {
 			this.$emit("pick", null);
 		},
 
-		handleChangeRange(val) {
+		handleChangeRange (val) {
 			this.minDate = val.minDate;
 			this.maxDate = val.maxDate;
 			this.rangeState = val.rangeState;
@@ -537,7 +517,7 @@ export default {
 			this.emitInputPreview();
 		},
 
-		emitInputPreview() {
+		emitInputPreview () {
 			if (!this.rangeState || !this.rangeState.endDate) {
 				this.$emit("preview", null);
 				return;
@@ -584,7 +564,7 @@ export default {
 			}
 		},
 
-		handleDateInput(value, type) {
+		handleDateInput (value, type) {
 			this.dateUserInput[type] = value;
 			if (value.length !== this.dateFormat.length) return;
 			const parsedValue = parseDate(value, this.dateFormat);
@@ -618,7 +598,7 @@ export default {
 			}
 		},
 
-		handleDateChange(value, type) {
+		handleDateChange (value, type) {
 			const parsedValue = parseDate(value, this.dateFormat);
 			if (parsedValue) {
 				if (type === "min") {
@@ -645,7 +625,7 @@ export default {
 			}
 		},
 
-		handleMinTimePick(value) {
+		handleMinTimePick (value) {
 			if (value) {
 				this.minDate = new Date(value);
 			}
@@ -654,7 +634,7 @@ export default {
 			}
 		},
 
-		handleMaxTimePick(value) {
+		handleMaxTimePick (value) {
 			if (value) {
 				this.maxDate = new Date(value);
 			}
@@ -663,7 +643,7 @@ export default {
 			}
 		},
 
-		handleRangePick(val, close = true) {
+		handleRangePick (val, close = true) {
 			const defaultTime = this.defaultTime || [];
 			const minDate = modifyWithTimeString(val.minDate, defaultTime[0]);
 			const maxDate = modifyWithTimeString(val.maxDate, defaultTime[1]);
@@ -708,28 +688,28 @@ export default {
 			this.handleConfirm();
 		},
 
-		handleShortcutClick(shortcut) {
+		handleShortcutClick (shortcut) {
 			if (shortcut.onClick) {
 				shortcut.onClick(this);
 			}
 		},
 
 		// leftPrev*, rightNext* need to take care of `unlinkPanels`
-		leftPrevYear() {
+		leftPrevYear () {
 			this.leftDate = prevYear(this.leftDate);
 			if (!this.unlinkPanels) {
 				this.rightDate = nextMonth(this.leftDate);
 			}
 		},
 
-		leftPrevMonth() {
+		leftPrevMonth () {
 			this.leftDate = prevMonth(this.leftDate);
 			if (!this.unlinkPanels) {
 				this.rightDate = nextMonth(this.leftDate);
 			}
 		},
 
-		rightNextYear() {
+		rightNextYear () {
 			if (!this.unlinkPanels) {
 				this.leftDate = nextYear(this.leftDate);
 				this.rightDate = nextMonth(this.leftDate);
@@ -738,7 +718,7 @@ export default {
 			}
 		},
 
-		rightNextMonth() {
+		rightNextMonth () {
 			if (!this.unlinkPanels) {
 				this.leftDate = nextMonth(this.leftDate);
 				this.rightDate = nextMonth(this.leftDate);
@@ -748,29 +728,29 @@ export default {
 		},
 
 		// leftNext*, rightPrev* are called when `unlinkPanels` is true
-		leftNextYear() {
+		leftNextYear () {
 			this.leftDate = nextYear(this.leftDate);
 		},
 
-		leftNextMonth() {
+		leftNextMonth () {
 			this.leftDate = nextMonth(this.leftDate);
 		},
 
-		rightPrevYear() {
+		rightPrevYear () {
 			this.rightDate = prevYear(this.rightDate);
 		},
 
-		rightPrevMonth() {
+		rightPrevMonth () {
 			this.rightDate = prevMonth(this.rightDate);
 		},
 
-		handleConfirm(visible = false) {
+		handleConfirm (visible = false) {
 			if (this.isValidValue([this.minDate, this.maxDate])) {
 				this.$emit("pick", [this.minDate, this.maxDate], visible);
 			}
 		},
 
-		isValidValue(value) {
+		isValidValue (value) {
 			return (
 				Array.isArray(value) &&
 				value &&
@@ -783,13 +763,21 @@ export default {
 			);
 		},
 
-		resetView() {
+		resetView () {
 			// NOTE: this is a hack to reset {min, max}Date on picker open.
 			// TODO: correct way of doing so is to refactor {min, max}Date to be dependent on value and internal selection state
 			//       an alternative would be resetView whenever picker becomes visible, should also investigate date-panel's resetView
 			if (this.minDate && this.maxDate == null) this.rangeState.selecting = false;
 			this.minDate = this.value && isDate(this.value[0]) ? new Date(this.value[0]) : null;
 			this.maxDate = this.value && isDate(this.value[0]) ? new Date(this.value[1]) : null;
+		},
+
+		handleEnter () {
+			// 保持与 date.vue 一致的动画效果
+		},
+
+		handleLeave () {
+			this.$emit("dodestroy");
 		},
 	},
 };

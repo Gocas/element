@@ -244,6 +244,14 @@
     }
   }
 
+  .el-table-column--selection .cell {
+    padding-left: 10px;
+    padding-right: 10px;
+    text-overflow: initial;
+    overflow: visible;
+    line-height: normal;
+  }
+
   // 拥有多级表头
   @include m((group, border)) {
     border: $--table-border;
@@ -459,22 +467,22 @@
     left: 7px;
 
     &.ascending {
-      border-bottom-color: $--color-text-placeholder;
+      border-bottom-color: $--border-color-lighter;
       top: 5px;
     }
 
     &.descending {
-      border-top-color: $--color-text-placeholder;
+      border-top-color: $--border-color-lighter;
       bottom: 7px;
     }
   }
 
   .ascending .sort-caret.ascending {
-    border-bottom-color: $--color-primary;
+    border-bottom-color: $--color-success;
   }
 
   .descending .sort-caret.descending {
-    border-top-color: $--color-primary;
+    border-top-color: $--color-success;
   }
 
   .hidden-columns {

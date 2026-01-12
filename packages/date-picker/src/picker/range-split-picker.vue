@@ -466,6 +466,8 @@ export default {
 
 				// 更新 popperElm 为当前面板
 				this.popperElm = picker.$el;
+				// 重置 appended 标志，确保新面板能正确添加箭头
+				this.appended = false;
 
 				// 使用 createPopper 会自动处理销毁旧实例并创建新实例
 				this.$nextTick(() => {
@@ -475,7 +477,7 @@ export default {
 						if (picker.$el) {
 							picker.$el.style.display = "block";
 						}
-					}, 500);
+					}, 50);
 				});
 			}
 		},

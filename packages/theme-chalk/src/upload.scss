@@ -94,7 +94,7 @@
     span {
       cursor: pointer;
       margin: 0 8px;
-      
+
       &:hover {
         color: $--color-primary;
       }
@@ -174,12 +174,17 @@
   padding: 0;
   list-style: none;
 
+  @include m(text) {
+    line-height: 1em;
+    // border: 1px solid red;
+  }
+
   @include e(item) {
     transition: all .5s cubic-bezier(.55, 0, .1, 1);
     font-size: 14px;
     color: $--color-text-regular;
     line-height: 1.8;
-    margin-top: 5px;
+    // margin-top: 5px;
     position: relative;
     box-sizing: border-box;
     border-radius: 4px;
@@ -203,7 +208,7 @@
     }
 
     &:first-child {
-      margin-top: 10px;
+      // margin-top: 10px;
     }
 
     & .el-icon-upload-success {

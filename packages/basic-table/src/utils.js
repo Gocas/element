@@ -157,14 +157,26 @@ export function mapColumns({ columns, ellipsis, showIndexColumn, indexColumnTitl
     });
   }
   if (rowSelection) {
-    const selectionFixed = (typeof rowSelection === 'object' && rowSelection.fixed !== undefined) ? rowSelection.fixed : 'left';
+    const isObj = typeof rowSelection === 'object';
+    const selectionFixed = (isObj && rowSelection.fixed !== undefined) ? rowSelection.fixed : 'left';
+    // 兼容 selectable 与 getCheckboxProps
+    const selectable = isObj ? (
+      typeof rowSelection.selectable === 'function' ? rowSelection.selectable : (
+        typeof rowSelection.getCheckboxProps === 'function' ? (row, index) => {
+          const props = rowSelection.getCheckboxProps(row) || {};
+          return !props.disabled;
+        } : undefined
+      )
+    ) : undefined;
+
     special.push({
       key: '__selection__',
       type: 'selection',
       align: 'center',
       title: '',
       dataIndex: '',
-      fixed: selectionFixed
+      fixed: selectionFixed,
+      selectable: selectable
     });
   }
   return special.concat(baseCols);

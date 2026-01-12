@@ -91,6 +91,7 @@ export default {
         fixed: this.column.fixed,
         sortable: this.column.sortable || false,
         index: this.column.index,
+        selectable: this.column.selectable,
         showOverflowTooltip: this.usePopoverOverflow ? false : this.showOverflowTooltip
       };
     },

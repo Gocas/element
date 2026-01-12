@@ -5,288 +5,280 @@
 ### 快速开始
 
 :::demo 使用 `schemas` 定义表单结构，支持常用组件与规则校验
-
 ```html
 <el-basic-form :schemas="schemas" :labelWidth="120" labelAlign="between" @submit="handleSubmit" />
 <script>
-	export default {
-		data() {
-			return {
-				schemas: [
-					{
-						field: "time",
-						component: "DateRangePicker",
-						label: "时间",
-						defaultValue: ['2025-12-31','2026-01-07'],
-						rules: [{ required: true, message: "必填", trigger: "blur" }],
-						componentProps: {
-							type: "date",
-							rangeSeparator: "至",
-							startPlaceholder: "开始日期",
-							endPlaceholder: "结束日期",
-							format: "yyyy年MM月dd日",
-							valueFormat: "yyyy-MM-dd",
-						},
-						colProps: { span: 12 },
-					},
-					{
-						field: "field",
-						component: "Input",
-						label: "字段",
-						defaultValue: "123",
-						componentProps: { placeholder: "请输入" },
-						rules: [{ required: true, message: "必填", trigger: "blur" }],
-						colProps: { span: 12 },
-					},
-					{
-						field: "pwd",
-						component: "InputPassword",
-						label: "密码",
-						// required: true,
-						defaultValue:'Q12',
-						componentProps: { placeholder: "请输入密码", showPassword: true },
-						rules: [{ required: true, message: "必填", trigger: "blur" }],
-						colProps: { span: 12 },
-					},
-					{
-						field: "bio",
-						component: "InputTextArea",
-						label: "简介",
-						componentProps: { rows: 3, maxlength: 100, showWordLimit: true },
-						colProps: { span: 24 },
-					},
-					{
-						field: "count",
-						component: "InputNumber",
-						label: "数量",
-						defaultValue: 1,
-						componentProps: { min: 0, max: 100 },
-						colProps: { span: 12 },
-					},
-					{
-						field: "agree",
-						component: "Checkbox",
-						label: "同意协议",
-						defaultValue: false,
-						componentProps: { label: "同意" },
-						colProps: { span: 12 },
-					},
-					{
-						field: "category",
-						component: "Select",
-						label: "分类",
-						defaultValue: ["A"],
-						componentProps: {
-							multiple: true,
-							placeholder: "请选择分类",
-							options: [{ label: "A 类", value: "A" }, { label: "B 类", value: "B" }],
-						},
-						colProps: { span: 12 },
-					},
-					{
-						field: "search",
-						component: "InputSearch",
-						label: "搜索",
-						componentProps: { placeholder: "请输入关键字" },
-						colProps: { span: 12 },
-					},
-					{
-						field: "auto",
-						component: "InputAutoComplete",
-						label: "自动完成",
-						componentProps: {
-							placeholder: "输入建议",
-							fetchSuggestions: (q, cb) => cb([{ value: "Apple" }, { value: "Banana" }, { value: "Cherry" }]),
-						},
-						colProps: { span: 12 },
-					},
-					{
-						field: "color",
-						component: "el-color-picker",
-						label: "颜色",
-						defaultValue: "#409EFF",
-						colProps: { span: 12 },
-					},
-					{
-						field: "region",
-						component: "el-cascader",
-						label: "地区",
-						colProps: { span: 12 },
-						componentProps: {
-							options: [
-								{
-									value: "zhejiang",
-									label: "浙江",
-									children: [
-										{ value: "hangzhou", label: "杭州" }, { value: "ningbo", label: "宁波" }
-									],
-								},
-								{
-									value: "jiangsu",
-									label: "江苏",
-									children: [
-										{ value: "nanjing", label: "南京" }, { value: "suzhou", label: "苏州" }
-									],
-								},
-							],
-						},
-					},
-					{
-						field: "dateRange",
-						component: "RangePicker",
-						label: "日期范围",
-						componentProps: {},
-						colProps: { span: 12 },
-					},
-					{
-						field: "gender",
-						label: "性别",
-						colProps: { span: 12 },
-						component: "RadioGroup",
-						defaultValue: "male",
-						componentProps: {
-							options: [{ label: "男", value: "male" },{ label: "女", value: "female" }],
-						},
-					},
-					{
-						field: "features",
-						component: "CheckboxButtonGroup",
-						label: "特性",
-						componentProps: {
-							options: [
-								{ label: "快", value: "fast" },
-								{ label: "准", value: "accurate" },
-								{ label: "稳", value: "stable" },
-							],
-						},
-						colProps: { span: 24 },
-					},
-					{
-						field: "level",
-						component: "RadioButtonGroup",
-						label: "等级",
-						componentProps: {
-							options: [
-								{ label: "初级", value: "low" },
-								{ label: "中级", value: "mid" },
-								{ label: "高级", value: "high" },
-							],
-						},
-						colProps: { span: 24 },
-					},
-					{
-						field: "files",
-						label: "上传文件",
-						component:"Upload",
-						componentProps: ({ formModel, schema }) => ({
-							action: "#",
-							accept: "*",
-							multiple: true,
-							limit:3,
-							slot:(h,data)=>{
-								return h('div', [
-									h('el-button', { props: { size: 'small', type: 'primary' } }, '点击上传'),
-									h('div', { slot: 'tip', class: 'el-upload__tip' }, '只能上传3个文件，且总大小不能超过2MB')
-								]);
-							},
-							onExceed: (files, fileList) => {
-								this.$message.warning(`当前限制选择 3 个文件，本次选择了 ${files.length} 个文件，共选择了 ${files.length + fileList.length} 个文件`);
-								console.log('onExceed',files, fileList)
-							},
-							beforeUpload(file) {
-								const isJPG = file.type === 'image/jpeg';
-								const isLt500K = file.size / 1024 / 1024 <= 2;
-								if (!isJPG) {
-									this.$message.error('上传头像图片只能是 JPG 格式!');
-								}
-								if (!isLt500K) {
-									this.$message.error('上传头像图片大小不能超过 2MB!');
-								}
-								return isJPG && isLt500K;
-							},
-							onPreview: (file, fileList) => {
-								console.log('onPreview',file, fileList)
-							},
-							beforeRemove(file, fileList) {
-								return this.$confirm(`确定移除 ${ file.name }？`).then(() => {
-									if (formModel && schema && schema.field) {
-										const idx = formModel[schema.field].indexOf(file.url);
-										if (idx > -1) formModel[schema.field].splice(idx, 1);
-									}
-								});
-							},
-							onSuccess: ({data, file}) => {
-								console.log('onSuccess',data, file)
-								const url = data && data.url ? data.url : "";
-								if (formModel && schema && schema.field) {
-									!formModel[schema.field].includes(url)
-										?	formModel[schema.field].push(url)
-										: null
-								};
-							},
-						})
-					},
-					{
-						field: "fileImg",
-						label: "上传Img",	
-						component:"Upload",
-						componentProps: ({ formModel, schema }) => ({
-							action: "#",
-							accept: "image/*",
-							listType: "picture-card",
-							showFileList: true,
-							slot: (h, file ) => {
-								return h('i', { class: 'el-icon-plus avatar-uploader-icon' })
-							},
-							onSuccess: ({data, file}) => {
-								const url = data && data.url ? data.url : "";
-								if (formModel && schema && schema.field) {
-									!formModel[schema.field].includes(url)
-										?	formModel[schema.field].push(url)
-										: null
-								};
-							},
-						}),
-					},
-					{
-						field: "avatar",
-						label: "上传头像",	
-						component:"Upload",
-						componentProps: ({ formModel, schema }) => ({
-							action: "#",
-							accept: "image/*",
-							listType: "picture-card",
-							showFileList: false,
-							avatarMode: true,
-							slot: (h,file) => {
-								console.log('avatar',file)
-								return file.url
-									? h('img', { 
-												attrs: { src: file.url }, 
-												style: { width: '100%', height: '100%' } 
-											}
-										)
-									: h('i', { class: 'el-icon-plus avatar-uploader-icon' });
-							},
-							onSuccess: (res, file) => {
-								const data = res && res.data;
-								const url = data && data.url ? data.url : "";
-								if (formModel && schema && schema.field) formModel[schema.field] = url;
-							},
-						}),
-					},
-				],
-			};
-		},
-		methods: {
-			handleSubmit(values) {
-				console.log("提交: ", values);
-			},
-		},
-	};
+  export default {
+    data() {
+      return {
+        schemas: [
+          {
+            field: "time",
+            component: "DateRangePicker",
+            label: "时间",
+            defaultValue: ["2025-12-31", "2026-01-07"],
+            rules: [{ required: true, message: "必填", trigger: "blur" }],
+            componentProps: {
+              type: "date",
+              rangeSeparator: "至",
+              startPlaceholder: "开始日期",
+              endPlaceholder: "结束日期",
+              format: "yyyy年MM月dd日",
+              valueFormat: "yyyy-MM-dd",
+            },
+            colProps: { span: 12 },
+          },
+          {
+            field: "field",
+            component: "Input",
+            label: "字段",
+            defaultValue: "123",
+            componentProps: { placeholder: "请输入" },
+            rules: [{ required: true, message: "必填", trigger: "blur" }],
+            colProps: { span: 12 },
+          },
+          {
+            field: "pwd",
+            component: "InputPassword",
+            label: "密码",
+            // required: true,
+            defaultValue: "Q12",
+            componentProps: { placeholder: "请输入密码", showPassword: true },
+            rules: [{ required: true, message: "必填", trigger: "blur" }],
+            colProps: { span: 12 },
+          },
+          {
+            field: "bio",
+            component: "InputTextArea",
+            label: "简介",
+            componentProps: { rows: 3, maxlength: 100, showWordLimit: true },
+            colProps: { span: 24 },
+          },
+          {
+            field: "count",
+            component: "InputNumber",
+            label: "数量",
+            defaultValue: 1,
+            componentProps: { min: 0, max: 100 },
+            colProps: { span: 12 },
+          },
+          {
+            field: "agree",
+            component: "Checkbox",
+            label: "同意协议",
+            defaultValue: false,
+            componentProps: { label: "同意" },
+            colProps: { span: 12 },
+          },
+          {
+            field: "category",
+            component: "Select",
+            label: "分类",
+            defaultValue: ["A"],
+            componentProps: {
+              multiple: true,
+              placeholder: "请选择分类",
+              options: [{ label: "A 类", value: "A" }, { label: "B 类", value: "B" }],
+            },
+            colProps: { span: 12 },
+          },
+          {
+            field: "search",
+            component: "InputSearch",
+            label: "搜索",
+            componentProps: { placeholder: "请输入关键字" },
+            colProps: { span: 12 },
+          },
+          {
+            field: "auto",
+            component: "InputAutoComplete",
+            label: "自动完成",
+            componentProps: {
+              placeholder: "输入建议",
+              fetchSuggestions: (q, cb) => cb([{ value: "Apple" }, { value: "Banana" }, { value: "Cherry" }]),
+            },
+            colProps: { span: 12 },
+          },
+          {
+            field: "color",
+            component: "el-color-picker",
+            label: "颜色",
+            defaultValue: "#409EFF",
+            colProps: { span: 12 },
+          },
+          {
+            field: "region",
+            component: "el-cascader",
+            label: "地区",
+            colProps: { span: 12 },
+            componentProps: {
+              options: [
+                {
+                  value: "zhejiang",
+                  label: "浙江",
+                  children: [{ value: "hangzhou", label: "杭州" }, { value: "ningbo", label: "宁波" }],
+                },
+                {
+                  value: "jiangsu",
+                  label: "江苏",
+                  children: [{ value: "nanjing", label: "南京" }, { value: "suzhou", label: "苏州" }],
+                },
+              ],
+            },
+          },
+          {
+            field: "dateRange",
+            component: "RangePicker",
+            label: "日期范围",
+            componentProps: {},
+            colProps: { span: 12 },
+          },
+          {
+            field: "gender",
+            label: "性别",
+            colProps: { span: 12 },
+            component: "RadioGroup",
+            defaultValue: "male",
+            componentProps: {
+              options: [{ label: "男", value: "male" }, { label: "女", value: "female" }],
+            },
+          },
+          {
+            field: "features",
+            component: "CheckboxButtonGroup",
+            label: "特性",
+            componentProps: {
+              options: [
+                { label: "快", value: "fast" },
+                { label: "准", value: "accurate" },
+                { label: "稳", value: "stable" },
+              ],
+            },
+            colProps: { span: 24 },
+          },
+          {
+            field: "level",
+            component: "RadioButtonGroup",
+            label: "等级",
+            componentProps: {
+              options: [
+                { label: "初级", value: "low" },
+                { label: "中级", value: "mid" },
+                { label: "高级", value: "high" },
+              ],
+            },
+            colProps: { span: 24 },
+          },
+          {
+            field: "files",
+            label: "上传文件",
+            component: "Upload",
+            componentProps: ({ formModel, schema }) => ({
+              action: "#",
+              accept: "*",
+              multiple: true,
+              limit: 3,
+              slot: (h, data) => {
+                return h("div", [
+                  h("el-button", { props: { size: "small", type: "primary" } }, "点击上传"),
+                  h("div", { slot: "tip", class: "el-upload__tip" }, "只能上传3个文件，且总大小不能超过2MB"),
+                ]);
+              },
+              onExceed: (files, fileList) => {
+                this.$message.warning(
+                  `当前限制选择 3 个文件，本次选择了 ${files.length} 个文件，共选择了 ${files.length +
+                    fileList.length} 个文件`
+                );
+                console.log("onExceed", files, fileList);
+              },
+              beforeUpload(file) {
+                const isJPG = file.type === "image/jpeg";
+                const isLt500K = file.size / 1024 / 1024 <= 2;
+                if (!isJPG) {
+                  this.$message.error("上传头像图片只能是 JPG 格式!");
+                }
+                if (!isLt500K) {
+                  this.$message.error("上传头像图片大小不能超过 2MB!");
+                }
+                return isJPG && isLt500K;
+              },
+              onPreview: (file, fileList) => {
+                console.log("onPreview", file, fileList);
+              },
+              beforeRemove(file, fileList) {
+                return this.$confirm(`确定移除 ${file.name}？`).then(() => {
+                  if (formModel && schema && schema.field) {
+                    const idx = formModel[schema.field].indexOf(file.url);
+                    if (idx > -1) formModel[schema.field].splice(idx, 1);
+                  }
+                });
+              },
+              onSuccess: ({ data, file }) => {
+                console.log("onSuccess", data, file);
+                const url = data && data.url ? data.url : "";
+                if (formModel && schema && schema.field) {
+                  !formModel[schema.field].includes(url) ? formModel[schema.field].push(url) : null;
+                }
+              },
+            }),
+          },
+          {
+            field: "fileImg",
+            label: "上传Img",
+            component: "Upload",
+            componentProps: ({ formModel, schema }) => ({
+              action: "#",
+              accept: "image/*",
+              listType: "picture-card",
+              showFileList: true,
+              slot: (h, file) => {
+                return h("i", { class: "el-icon-plus avatar-uploader-icon" });
+              },
+              onSuccess: ({ data, file }) => {
+                const url = data && data.url ? data.url : "";
+                if (formModel && schema && schema.field) {
+                  !formModel[schema.field].includes(url) ? formModel[schema.field].push(url) : null;
+                }
+              },
+            }),
+          },
+          {
+            field: "avatar",
+            label: "上传头像",
+            component: "Upload",
+            componentProps: ({ formModel, schema }) => ({
+              action: "#",
+              accept: "image/*",
+              listType: "picture-card",
+              showFileList: false,
+              avatarMode: true,
+              slot: (h, file) => {
+                console.log("avatar", file);
+                return file.url
+                  ? h("img", {
+                      attrs: { src: file.url },
+                      style: { width: "100%", height: "100%" },
+                    })
+                  : h("i", { class: "el-icon-plus avatar-uploader-icon" });
+              },
+              onSuccess: (res, file) => {
+                const data = res && res.data;
+                const url = data && data.url ? data.url : "";
+                if (formModel && schema && schema.field) formModel[schema.field] = url;
+              },
+            }),
+          },
+        ],
+      };
+    },
+    methods: {
+      handleSubmit(values) {
+        console.log("提交: ", values);
+      },
+    },
+  };
 </script>
 ```
-
 :::
 
 ### 大屏配置表单示例
@@ -296,451 +288,451 @@
 ```html
 <el-basic-form :schemas="schemas" :labelWidth="140" sections labelAlign="between" @submit="handleSubmit" />
 <script>
-	export default {
-		data() {
-			return {
-				schemas: [
-					{
-						// 分组标题独占一行
-						sectionsTitle: "大屏基础信息配置",
-						// 行背景颜色
-						rowColor: "#FFF",
-						// rowColor: '#FFF',
-						// 列属性
-						colProps: { span: 8 },
-						// 标签宽度
-						labelWidth: 200,
-						// 是否必填
-						required: true,
-						sectionsStyle: {
-							backgroundColor: "#F3F4F8",
-							borderRadius: "10px",
-							padding: "14px 0",
-						},
-						sections: [
-							{
-								field: "templateName",
-								component: "Input",
-								label: "大屏配置模板名称",
-								defaultValue: "绿色通用板",
-							},
-							{
-								field: "templateCode",
-								component: "Input",
-								label: "大屏配置模板编码",
-								defaultValue: "MB001",
-								colProps: { span: 16 },
-							},
-							{
-								field: "pageTurnTime",
-								component: "Input",
-								label: "大屏翻页时间",
-								defaultValue: "8s",
-							},
-							{
-								field: "showPageNum",
-								component: "RadioGroup",
-								label: "是否显示大屏页码",
-								defaultValue: "1",
-								componentProps: {
-									options: [{ label: "是", value: "1" }, { label: "否", value: "0" }],
-								},
-							},
-							{
-								field: "interfaceRefreshTime",
-								component: "Input",
-								label: "接口刷新时间",
-								defaultValue: "10s",
-							},
-							{
-								field: "showPopup",
-								component: "RadioGroup",
-								label: "是否显示弹窗",
-								defaultValue: "1",
-								componentProps: {
-									options: [{ label: "是", value: "1" }, { label: "否", value: "0" }],
-								},
-							},
-							{
-								field: "popupType",
-								component: "Select",
-								label: "选择弹窗类型",
-								defaultValue: "1",
-								componentProps: {
-									options: [
-										{ label: "弹窗1", value: "1" },
-										{ label: "弹窗2", value: "2" },
-										{ label: "弹窗3", value: "3" },
-									],
-								},
-							},
-							{
-								field: "popupShowTime",
-								component: "Input",
-								label: "弹窗显示时间",
-								defaultValue: "8s",
-							},
-						],
-					},
-					{
-						sectionsTitle: (h) =>
-							h(
-								"div",
-								{
-									style: {
-										fontSize: "16px",
-										fontWeight: "bold",
-										padding: "14px 0 14px",
-									},
-								},
-								"大屏显示信息配置"
-							),
-						rowColor: "#FFF",
-						colProps: { span: 12 },
-						labelWidth: 150,
-						required: true,
-						sectionsStyle: {
-							backgroundColor: "#F3F4F8",
-							borderRadius: "10px",
-							padding: "14px 0",
-							margin: "0 0 14px 0",
-						},
-						sections: [
-							{
-								field: "templateName1",
-								component: "Select",
-								label: "选择大屏模板",
-								defaultValue: "MB001",
-								componentProps: {
-									options: [{ label: "绿色通用板", value: "MB001" }],
-								},
-							},
-							{
-								field: "templateGrid",
-								component: "Input",
-								label: "当前模板行/列数",
-								labelWidth: 180,
-								defaultValue: "5 行 5 列",
-							},
-							{
-								field: "interfaceColor",
-								label: "界面颜色配置",
-								defaultValue: {
-									selectValue: 0,
-									color1: "#0183b0",
-									color2: "#0183ff",
-								},
-								colProps: { span: 13 },
-								component: (h) => h("ColorPickerLink"),
-								componentProps: {
-									showAlpha: false,
-									selectOptions: [
-										{ label: "预设蓝", value: 0, colors: ["#0183b0", "#0183ff"] },
-										{ label: "预设绿", value: 1, colors: ["#67a03a", "#67c23a"] },
-										{ label: "预设橙", value: 2, colors: ["#a0a23c", "#e6a23c"] },
-									],
-									containerStyle: {
-										display: "flex",
-										alignItems: "stretch",
-									},
-								},
-							},
-							{
-								sectionsTitle: "A 区",
-								labelWidth: 125,
-								rowStyle: {
-									backgroundColor: "#F5F5F5",
-									borderRadius: "10px",
-									margin: "14px 0px",
-									padding: "14px 0 0 0",
-								},
-								sectionsStyle: {
-									backgroundColor: "#FFFFFF",
-									borderRadius: "10px",
-									padding: "14px",
-									margin: "0 14px",
-									width: "auto",
-								},
-								sections: [
-									[
-										{
-											field: "titleNameA1",
-											component: "Input",
-											label: "标题名称1",
-											defaultValue: "诊室",
-											colProps: { span: 8 },
-										},
-										{
-											field: "proportionA1",
-											component: "Input",
-											label: "占比",
-											required: false,
-											labelWidth: 60,
-											labelStyle: { padding: "0 14px 0 0" },
-											defaultValue: "50%",
-											colProps: { span: 4 },
-										},
-										{
-											field: "selectDataA1",
-											component: "Select",
-											label: "选择数据",
-											defaultValue: "roomName",
-											colProps: { span: 12 },
-										},
-									],
-									[
-										{
-											field: "titleNameA2",
-											component: "Input",
-											label: "标题名称2",
-											defaultValue: "诊室",
-											colProps: { span: 8 },
-										},
-										{
-											field: "proportionA2",
-											component: "Input",
-											label: "占比",
-											required: false,
-											labelWidth: 60,
-											labelStyle: { padding: "0 14px 0 0" },
-											defaultValue: "50%",
-											colProps: { span: 4 },
-										},
-										{
-											field: "selectDataA2",
-											component: "Select",
-											label: "选择数据",
-											defaultValue: "roomName",
-											colProps: { span: 12 },
-										},
-									],
-								],
-							},
-							{
-								sectionsTitle: "B 区",
-								labelWidth: 140,
-								rowStyle: {
-									backgroundColor: "#F5F5F5",
-									borderRadius: "10px",
-									margin: "14px 0px",
-									padding: "14px 0 0 0",
-								},
-								sectionsStyle: {
-									backgroundColor: "#FFFFFF",
-									borderRadius: "10px",
-									padding: "14px",
-									margin: "14px",
-									width: "auto",
-								},
-								sections: [
-									[
-										{
-											field: "titleNameB1",
-											component: "Input",
-											label: "标题名称1",
-											defaultValue: "诊室",
-											colProps: { span: 8 },
-										},
-										{
-											field: "proportionB1",
-											component: "Input",
-											label: "占比",
-											required: false,
-											labelWidth: 60,
-											labelStyle: { padding: "0 14px 0 0" },
-											defaultValue: "50%",
-											colProps: { span: 4 },
-										},
-										{
-											field: "selectDataB1",
-											component: "Select",
-											label: "选择数据",
-											defaultValue: "roomName",
-											colProps: { span: 12 },
-										},
-									],
-									[
-										{
-											field: "titleNameB2",
-											component: "Input",
-											label: "标题名称2",
-											defaultValue: "诊室",
-											colProps: { span: 8 },
-										},
-										{
-											field: "proportionB2",
-											component: "Input",
-											label: "占比",
-											required: false,
-											labelWidth: 60,
-											labelStyle: { padding: "0 14px 0 0" },
-											defaultValue: "50%",
-											colProps: { span: 4 },
-										},
-										{
-											field: "selectDataB2",
-											component: "Select",
-											label: "选择数据",
-											defaultValue: "roomName",
-											colProps: { span: 12 },
-										},
-									],
-								],
-							},
-							{
-								sectionsTitle: "C 区",
-								labelWidth: 140,
-								rowStyle: {
-									backgroundColor: "#F5F5F5",
-									borderRadius: "10px",
-									margin: "14px 0px",
-									padding: "14px 0 0 0",
-								},
-								sectionsStyle: {
-									backgroundColor: "#FFFFFF",
-									borderRadius: "10px",
-									padding: "14px",
-									margin: "0 14px",
-									width: "auto",
-								},
-								sections: [
-									[
-										{
-											field: "titleNameC1",
-											component: "Input",
-											label: "标题名称1",
-											defaultValue: "温馨提示",
-											colProps: { span: 8 },
-										},
-										{
-											field: "proportionC1",
-											component: "Input",
-											label: "占比",
-											required: false,
-											labelWidth: 60,
-											labelStyle: { padding: "0 14px 0 0" },
-											defaultValue: "50%",
-											colProps: { span: 4 },
-										},
-										{
-											field: "selectDataC1",
-											component: "Select",
-											label: "选择数据",
-											defaultValue: "warmPrompt",
-											colProps: { span: 12 },
-										},
-										{
-											field: "promptC1",
-											component: "InputTextArea",
-											label: "提示文案",
-											defaultValue: "",
-											colProps: { span: 24 },
-										},
-									],
-									[
-										{
-											field: "titleNameC2",
-											component: "Input",
-											label: "标题名称2",
-											defaultValue: "温馨提示",
-											colProps: { span: 8 },
-										},
-										{
-											field: "proportionC2",
-											component: "Input",
-											label: "占比",
-											required: false,
-											labelWidth: 60,
-											labelStyle: { padding: "0 14px 0 0" },
-											defaultValue: "50%",
-											colProps: { span: 4 },
-										},
-										{
-											field: "selectDataC2",
-											component: "Select",
-											label: "选择数据",
-											defaultValue: "warmPrompt",
-											colProps: { span: 12 },
-										},
-										{
-											field: "promptC2",
-											component: "InputTextArea",
-											label: "提示文案",
-											defaultValue: "",
-											colProps: { span: 24 },
-										},
-									],
-								],
-							},
-						],
-					},
-					{
-						field: "titleName",
-						component: "InputTextArea",
-						label: "大屏显示标题配置",
-						labelWidth: 200,
-						defaultValue: "",
-						colProps: { span: 24 },
-					},
-					{
-						field: "contentName",
-						component: "InputTextArea",
-						label: "宣教内容配置",
-						defaultValue: "",
-						labelWidth: 200,
-						colProps: { span: 24 },
-					},
-					{
-						field: "imageName",
-						label: "宣教图片配置",
-						defaultValue: "",
-						labelWidth: 200,
-						colProps: { span: 24 },
-						component: "Upload",
-						componentProps: ({ formModel, schema }) => ({
-							action: "#",
-							accept: "image/*",
-							listType: "picture-card",
-							showFileList: false,
-							httpRequest: (options) => {
-								try {
-									const file = options && options.file;
-									const url = file ? URL.createObjectURL(file) : "";
-									if (options && typeof options.onSuccess === "function") {
-										options.onSuccess({ data: { url } }, file);
-									}
-									return Promise.resolve({ data: { url } });
-								} catch (err) {
-									if (options && typeof options.onError === "function") options.onError(err);
-									return Promise.reject(err);
-								}
-							},
-							onSuccess: (res) => {
-								const url = res && res.data && res.data.url ? res.data.url : "";
-								if (formModel && schema && schema.field) formModel[schema.field] = url;
-							},
-						}),
-					},
-					{
-						field: "missionType",
-						component: "RadioGroup",
-						label: "选择宣教方式",
-						labelWidth: 200,
-						defaultValue: 1,
-						componentProps: {
-							options: [{ label: "无", value: 0 }, { label: "文字", value: 1 }, { label: "图片", value: 2 }],
-						},
-						colProps: { span: 24 },
-					},
-				],
-			};
-		},
-		methods: {
-			handleSubmit(values) {
-				console.log("大屏配置提交: ", values);
-			},
-		},
-	};
+  export default {
+    data() {
+      return {
+        schemas: [
+          {
+            // 分组标题独占一行
+            sectionsTitle: "大屏基础信息配置",
+            // 行背景颜色
+            rowColor: "#FFF",
+            // rowColor: '#FFF',
+            // 列属性
+            colProps: { span: 8 },
+            // 标签宽度
+            labelWidth: 200,
+            // 是否必填
+            required: true,
+            sectionsStyle: {
+              backgroundColor: "#F3F4F8",
+              borderRadius: "10px",
+              padding: "14px 0",
+            },
+            sections: [
+              {
+                field: "templateName",
+                component: "Input",
+                label: "大屏配置模板名称",
+                defaultValue: "绿色通用板",
+              },
+              {
+                field: "templateCode",
+                component: "Input",
+                label: "大屏配置模板编码",
+                defaultValue: "MB001",
+                colProps: { span: 16 },
+              },
+              {
+                field: "pageTurnTime",
+                component: "Input",
+                label: "大屏翻页时间",
+                defaultValue: "8s",
+              },
+              {
+                field: "showPageNum",
+                component: "RadioGroup",
+                label: "是否显示大屏页码",
+                defaultValue: "1",
+                componentProps: {
+                  options: [{ label: "是", value: "1" }, { label: "否", value: "0" }],
+                },
+              },
+              {
+                field: "interfaceRefreshTime",
+                component: "Input",
+                label: "接口刷新时间",
+                defaultValue: "10s",
+              },
+              {
+                field: "showPopup",
+                component: "RadioGroup",
+                label: "是否显示弹窗",
+                defaultValue: "1",
+                componentProps: {
+                  options: [{ label: "是", value: "1" }, { label: "否", value: "0" }],
+                },
+              },
+              {
+                field: "popupType",
+                component: "Select",
+                label: "选择弹窗类型",
+                defaultValue: "1",
+                componentProps: {
+                  options: [
+                    { label: "弹窗1", value: "1" },
+                    { label: "弹窗2", value: "2" },
+                    { label: "弹窗3", value: "3" },
+                  ],
+                },
+              },
+              {
+                field: "popupShowTime",
+                component: "Input",
+                label: "弹窗显示时间",
+                defaultValue: "8s",
+              },
+            ],
+          },
+          {
+            sectionsTitle: (h) =>
+              h(
+                "div",
+                {
+                  style: {
+                    fontSize: "16px",
+                    fontWeight: "bold",
+                    padding: "14px 0 14px",
+                  },
+                },
+                "大屏显示信息配置"
+              ),
+            rowColor: "#FFF",
+            colProps: { span: 12 },
+            labelWidth: 150,
+            required: true,
+            sectionsStyle: {
+              backgroundColor: "#F3F4F8",
+              borderRadius: "10px",
+              padding: "14px 0",
+              margin: "0 0 14px 0",
+            },
+            sections: [
+              {
+                field: "templateName1",
+                component: "Select",
+                label: "选择大屏模板",
+                defaultValue: "MB001",
+                componentProps: {
+                  options: [{ label: "绿色通用板", value: "MB001" }],
+                },
+              },
+              {
+                field: "templateGrid",
+                component: "Input",
+                label: "当前模板行/列数",
+                labelWidth: 180,
+                defaultValue: "5 行 5 列",
+              },
+              {
+                field: "interfaceColor",
+                label: "界面颜色配置",
+                defaultValue: {
+                  selectValue: 0,
+                  color1: "#0183b0",
+                  color2: "#0183ff",
+                },
+                colProps: { span: 13 },
+                component: (h) => h("ColorPickerLink"),
+                componentProps: {
+                  showAlpha: false,
+                  selectOptions: [
+                    { label: "预设蓝", value: 0, colors: ["#0183b0", "#0183ff"] },
+                    { label: "预设绿", value: 1, colors: ["#67a03a", "#67c23a"] },
+                    { label: "预设橙", value: 2, colors: ["#a0a23c", "#e6a23c"] },
+                  ],
+                  containerStyle: {
+                    display: "flex",
+                    alignItems: "stretch",
+                  },
+                },
+              },
+              {
+                sectionsTitle: "A 区",
+                labelWidth: 125,
+                rowStyle: {
+                  backgroundColor: "#F5F5F5",
+                  borderRadius: "10px",
+                  margin: "14px 0px",
+                  padding: "14px 0 0 0",
+                },
+                sectionsStyle: {
+                  backgroundColor: "#FFFFFF",
+                  borderRadius: "10px",
+                  padding: "14px",
+                  margin: "0 14px",
+                  width: "auto",
+                },
+                sections: [
+                  [
+                    {
+                      field: "titleNameA1",
+                      component: "Input",
+                      label: "标题名称1",
+                      defaultValue: "诊室",
+                      colProps: { span: 8 },
+                    },
+                    {
+                      field: "proportionA1",
+                      component: "Input",
+                      label: "占比",
+                      required: false,
+                      labelWidth: 60,
+                      labelStyle: { padding: "0 14px 0 0" },
+                      defaultValue: "50%",
+                      colProps: { span: 4 },
+                    },
+                    {
+                      field: "selectDataA1",
+                      component: "Select",
+                      label: "选择数据",
+                      defaultValue: "roomName",
+                      colProps: { span: 12 },
+                    },
+                  ],
+                  [
+                    {
+                      field: "titleNameA2",
+                      component: "Input",
+                      label: "标题名称2",
+                      defaultValue: "诊室",
+                      colProps: { span: 8 },
+                    },
+                    {
+                      field: "proportionA2",
+                      component: "Input",
+                      label: "占比",
+                      required: false,
+                      labelWidth: 60,
+                      labelStyle: { padding: "0 14px 0 0" },
+                      defaultValue: "50%",
+                      colProps: { span: 4 },
+                    },
+                    {
+                      field: "selectDataA2",
+                      component: "Select",
+                      label: "选择数据",
+                      defaultValue: "roomName",
+                      colProps: { span: 12 },
+                    },
+                  ],
+                ],
+              },
+              {
+                sectionsTitle: "B 区",
+                labelWidth: 140,
+                rowStyle: {
+                  backgroundColor: "#F5F5F5",
+                  borderRadius: "10px",
+                  margin: "14px 0px",
+                  padding: "14px 0 0 0",
+                },
+                sectionsStyle: {
+                  backgroundColor: "#FFFFFF",
+                  borderRadius: "10px",
+                  padding: "14px",
+                  margin: "14px",
+                  width: "auto",
+                },
+                sections: [
+                  [
+                    {
+                      field: "titleNameB1",
+                      component: "Input",
+                      label: "标题名称1",
+                      defaultValue: "诊室",
+                      colProps: { span: 8 },
+                    },
+                    {
+                      field: "proportionB1",
+                      component: "Input",
+                      label: "占比",
+                      required: false,
+                      labelWidth: 60,
+                      labelStyle: { padding: "0 14px 0 0" },
+                      defaultValue: "50%",
+                      colProps: { span: 4 },
+                    },
+                    {
+                      field: "selectDataB1",
+                      component: "Select",
+                      label: "选择数据",
+                      defaultValue: "roomName",
+                      colProps: { span: 12 },
+                    },
+                  ],
+                  [
+                    {
+                      field: "titleNameB2",
+                      component: "Input",
+                      label: "标题名称2",
+                      defaultValue: "诊室",
+                      colProps: { span: 8 },
+                    },
+                    {
+                      field: "proportionB2",
+                      component: "Input",
+                      label: "占比",
+                      required: false,
+                      labelWidth: 60,
+                      labelStyle: { padding: "0 14px 0 0" },
+                      defaultValue: "50%",
+                      colProps: { span: 4 },
+                    },
+                    {
+                      field: "selectDataB2",
+                      component: "Select",
+                      label: "选择数据",
+                      defaultValue: "roomName",
+                      colProps: { span: 12 },
+                    },
+                  ],
+                ],
+              },
+              {
+                sectionsTitle: "C 区",
+                labelWidth: 140,
+                rowStyle: {
+                  backgroundColor: "#F5F5F5",
+                  borderRadius: "10px",
+                  margin: "14px 0px",
+                  padding: "14px 0 0 0",
+                },
+                sectionsStyle: {
+                  backgroundColor: "#FFFFFF",
+                  borderRadius: "10px",
+                  padding: "14px",
+                  margin: "0 14px",
+                  width: "auto",
+                },
+                sections: [
+                  [
+                    {
+                      field: "titleNameC1",
+                      component: "Input",
+                      label: "标题名称1",
+                      defaultValue: "温馨提示",
+                      colProps: { span: 8 },
+                    },
+                    {
+                      field: "proportionC1",
+                      component: "Input",
+                      label: "占比",
+                      required: false,
+                      labelWidth: 60,
+                      labelStyle: { padding: "0 14px 0 0" },
+                      defaultValue: "50%",
+                      colProps: { span: 4 },
+                    },
+                    {
+                      field: "selectDataC1",
+                      component: "Select",
+                      label: "选择数据",
+                      defaultValue: "warmPrompt",
+                      colProps: { span: 12 },
+                    },
+                    {
+                      field: "promptC1",
+                      component: "InputTextArea",
+                      label: "提示文案",
+                      defaultValue: "",
+                      colProps: { span: 24 },
+                    },
+                  ],
+                  [
+                    {
+                      field: "titleNameC2",
+                      component: "Input",
+                      label: "标题名称2",
+                      defaultValue: "温馨提示",
+                      colProps: { span: 8 },
+                    },
+                    {
+                      field: "proportionC2",
+                      component: "Input",
+                      label: "占比",
+                      required: false,
+                      labelWidth: 60,
+                      labelStyle: { padding: "0 14px 0 0" },
+                      defaultValue: "50%",
+                      colProps: { span: 4 },
+                    },
+                    {
+                      field: "selectDataC2",
+                      component: "Select",
+                      label: "选择数据",
+                      defaultValue: "warmPrompt",
+                      colProps: { span: 12 },
+                    },
+                    {
+                      field: "promptC2",
+                      component: "InputTextArea",
+                      label: "提示文案",
+                      defaultValue: "",
+                      colProps: { span: 24 },
+                    },
+                  ],
+                ],
+              },
+            ],
+          },
+          {
+            field: "titleName",
+            component: "InputTextArea",
+            label: "大屏显示标题配置",
+            labelWidth: 200,
+            defaultValue: "",
+            colProps: { span: 24 },
+          },
+          {
+            field: "contentName",
+            component: "InputTextArea",
+            label: "宣教内容配置",
+            defaultValue: "",
+            labelWidth: 200,
+            colProps: { span: 24 },
+          },
+          {
+            field: "imageName",
+            label: "宣教图片配置",
+            defaultValue: "",
+            labelWidth: 200,
+            colProps: { span: 24 },
+            component: "Upload",
+            componentProps: ({ formModel, schema }) => ({
+              action: "#",
+              accept: "image/*",
+              listType: "picture-card",
+              showFileList: false,
+              httpRequest: (options) => {
+                try {
+                  const file = options && options.file;
+                  const url = file ? URL.createObjectURL(file) : "";
+                  if (options && typeof options.onSuccess === "function") {
+                    options.onSuccess({ data: { url } }, file);
+                  }
+                  return Promise.resolve({ data: { url } });
+                } catch (err) {
+                  if (options && typeof options.onError === "function") options.onError(err);
+                  return Promise.reject(err);
+                }
+              },
+              onSuccess: (res) => {
+                const url = res && res.data && res.data.url ? res.data.url : "";
+                if (formModel && schema && schema.field) formModel[schema.field] = url;
+              },
+            }),
+          },
+          {
+            field: "missionType",
+            component: "RadioGroup",
+            label: "选择宣教方式",
+            labelWidth: 200,
+            defaultValue: 1,
+            componentProps: {
+              options: [{ label: "无", value: 0 }, { label: "文字", value: 1 }, { label: "图片", value: 2 }],
+            },
+            colProps: { span: 24 },
+          },
+        ],
+      };
+    },
+    methods: {
+      handleSubmit(values) {
+        console.log("大屏配置提交: ", values);
+      },
+    },
+  };
 </script>
 ```
 
@@ -753,18 +745,18 @@
 ```html
 <el-basic-form :schemas="schemas" :labelWidth="120" />
 <script>
-	export default {
-		data() {
-			return {
-				schemas: [
-					{ component: "Divider", label: "基本信息", helpMessage: "以下为必填项" },
-					{ field: "name", component: "Input", label: "姓名" },
-					{ component: "Divider", label: "脱敏信息" },
-					{ field: "phone", component: "Input", label: "手机号" },
-				],
-			};
-		},
-	};
+  export default {
+    data() {
+      return {
+        schemas: [
+          { component: "Divider", label: "基本信息", helpMessage: "以下为必填项" },
+          { field: "name", component: "Input", label: "姓名" },
+          { component: "Divider", label: "脱敏信息" },
+          { field: "phone", component: "Input", label: "手机号" },
+        ],
+      };
+    },
+  };
 </script>
 ```
 
@@ -777,22 +769,22 @@
 ```html
 <el-basic-form :schemas="schemas" label-width="120" />
 <script>
-	export default {
-		data() {
-			return {
-				schemas: [
-					{
-						field: "weight",
-						component: "InputNumber",
-						label: "体重",
-						subLabel: "kg",
-						suffix: "kg",
-						componentProps: { min: 0 },
-					},
-				],
-			};
-		},
-	};
+  export default {
+    data() {
+      return {
+        schemas: [
+          {
+            field: "weight",
+            component: "InputNumber",
+            label: "体重",
+            subLabel: "kg",
+            suffix: "kg",
+            componentProps: { min: 0 },
+          },
+        ],
+      };
+    },
+  };
 </script>
 ```
 
@@ -804,39 +796,39 @@
 
 ```html
 <el-basic-form :schemas="schemas" label-width="120px">
-	<template slot="myCol" slot-scope="{ model }">
-		<el-form-item label="说明">
-			<el-alert type="info" title="整列插槽内容" description="可用于说明或分组提示" show-icon />
-			<div style="margin-top:8px;">当前表单值：{{ JSON.stringify(model) }}</div>
-		</el-form-item>
-	</template>
+  <template slot="myCol" slot-scope="{ model }">
+    <el-form-item label="说明">
+      <el-alert type="info" title="整列插槽内容" description="可用于说明或分组提示" show-icon />
+      <div style="margin-top:8px;">当前表单值：{{ JSON.stringify(model) }}</div>
+    </el-form-item>
+  </template>
 </el-basic-form>
 <script>
-	export default {
-		data() {
-			return {
-				schemas: [
-					{ field: "title", component: "Input", label: "标题" },
-					{ field: "desc", component: "Input", label: "描述" },
-					{ colSlot: "myCol" },
-					{
-						renderColContent: ({ model, h }) =>
-							h("el-form-item", {}, [
-								h("el-alert", {
-									props: {
-										type: "info",
-										title: "整列渲染内容",
-										description: "renderColContent 自定义整列",
-										showIcon: true,
-									},
-								}),
-								h("div", { style: { marginTop: "8px" } }, "当前表单值：" + JSON.stringify(model)),
-							]),
-					},
-				],
-			};
-		},
-	};
+  export default {
+    data() {
+      return {
+        schemas: [
+          { field: "title", component: "Input", label: "标题" },
+          { field: "desc", component: "Input", label: "描述" },
+          { colSlot: "myCol" },
+          {
+            renderColContent: ({ model, h }) =>
+              h("el-form-item", {}, [
+                h("el-alert", {
+                  props: {
+                    type: "info",
+                    title: "整列渲染内容",
+                    description: "renderColContent 自定义整列",
+                    showIcon: true,
+                  },
+                }),
+                h("div", { style: { marginTop: "8px" } }, "当前表单值：" + JSON.stringify(model)),
+              ]),
+          },
+        ],
+      };
+    },
+  };
 </script>
 ```
 
@@ -849,21 +841,21 @@
 ```html
 <el-basic-form :schemas="schemas" />
 <script>
-	export default {
-		data() {
-			return {
-				schemas: [
-					{
-						field: "price",
-						component: "InputNumber",
-						label: "价格",
-						changeEvent: "change",
-						componentProps: { min: 0 },
-					},
-				],
-			};
-		},
-	};
+  export default {
+    data() {
+      return {
+        schemas: [
+          {
+            field: "price",
+            component: "InputNumber",
+            label: "价格",
+            changeEvent: "change",
+            componentProps: { min: 0 },
+          },
+        ],
+      };
+    },
+  };
 </script>
 ```
 
@@ -876,26 +868,26 @@
 ```html
 <el-basic-form :schemas="schemas" label-width="120px" :baseColProps="{ span: 12 }" @register="onRegister" />
 <script>
-	export default {
-		data() {
-			return {
-				schemas: [
-					{ field: "name", component: "Input", label: "姓名" },
-					{ field: "age", component: "InputNumber", label: "年龄", componentProps: { min: 0 } },
-				],
-				api: null,
-			};
-		},
-		methods: {
-			onRegister(methods) {
-				this.api = methods;
-				// 动态设置 props
-				methods.setProps({ actionColOptions: { span: 12 }, submitButtonText: "提交表单" });
-				// 设置默认值
-				methods.setFieldsValue({ name: "张三", age: 18 });
-			},
-		},
-	};
+  export default {
+    data() {
+      return {
+        schemas: [
+          { field: "name", component: "Input", label: "姓名" },
+          { field: "age", component: "InputNumber", label: "年龄", componentProps: { min: 0 } },
+        ],
+        api: null,
+      };
+    },
+    methods: {
+      onRegister(methods) {
+        this.api = methods;
+        // 动态设置 props
+        methods.setProps({ actionColOptions: { span: 12 }, submitButtonText: "提交表单" });
+        // 设置默认值
+        methods.setFieldsValue({ name: "张三", age: 18 });
+      },
+    },
+  };
 </script>
 ```
 
@@ -908,28 +900,28 @@
 ```html
 <el-basic-form :schemas="schemas" @register="onRegister" />
 <script>
-	export default {
-		data() {
-			return {
-				schemas: [
-					{ field: "name", component: "Input", label: "姓名" },
-					{ field: "age", component: "InputNumber", label: "年龄" },
-				],
-				api: null,
-			};
-		},
-		methods: {
-			onRegister(methods) {
-				this.api = methods;
-				// 删除 age
-				methods.removeSchemaByField("age");
-				// 在 name 后面插入 email
-				methods.appendSchemaByField({ field: "email", component: "Input", label: "邮箱" }, "name");
-				// 更新 email 为必填
-				methods.updateSchema({ field: "email", rules: [{ required: true, message: "必填", trigger: "blur" }] });
-			},
-		},
-	};
+  export default {
+    data() {
+      return {
+        schemas: [
+          { field: "name", component: "Input", label: "姓名" },
+          { field: "age", component: "InputNumber", label: "年龄" },
+        ],
+        api: null,
+      };
+    },
+    methods: {
+      onRegister(methods) {
+        this.api = methods;
+        // 删除 age
+        methods.removeSchemaByField("age");
+        // 在 name 后面插入 email
+        methods.appendSchemaByField({ field: "email", component: "Input", label: "邮箱" }, "name");
+        // 更新 email 为必填
+        methods.updateSchema({ field: "email", rules: [{ required: true, message: "必填", trigger: "blur" }] });
+      },
+    },
+  };
 </script>
 ```
 
@@ -941,19 +933,19 @@
 
 ```html
 <el-basic-form :schemas="schemas" label-width="120px">
-	<template slot="usernameSlot" slot-scope="{ model, field }">
-		<el-input v-model="model[field]" />
-		<span style="line-height:1;margin-left:8px;color:#999;">自定义提示</span>
-	</template>
+  <template slot="usernameSlot" slot-scope="{ model, field }">
+    <el-input v-model="model[field]" />
+    <span style="line-height:1;margin-left:8px;color:#999;">自定义提示</span>
+  </template>
 </el-basic-form>
 <script>
-	export default {
-		data() {
-			return {
-				schemas: [{ field: "username", label: "用户名", slot: "usernameSlot" }],
-			};
-		},
-	};
+  export default {
+    data() {
+      return {
+        schemas: [{ field: "username", label: "用户名", slot: "usernameSlot" }],
+      };
+    },
+  };
 </script>
 ```
 
@@ -966,17 +958,17 @@
 ```html
 <el-basic-form :schemas="schemas" label-width="100px" />
 <script>
-	export default {
-		data() {
-			return {
-				schemas: [
-					{ field: "a", component: "Input", label: "A", colProps: { span: 8 } },
-					{ field: "b", component: "Input", label: "B", colProps: { span: 8 } },
-					{ field: "c", component: "Input", label: "C", colProps: { span: 8 } },
-				],
-			};
-		},
-	};
+  export default {
+    data() {
+      return {
+        schemas: [
+          { field: "a", component: "Input", label: "A", colProps: { span: 8 } },
+          { field: "b", component: "Input", label: "B", colProps: { span: 8 } },
+          { field: "c", component: "Input", label: "C", colProps: { span: 8 } },
+        ],
+      };
+    },
+  };
 </script>
 ```
 
@@ -989,32 +981,32 @@
 ```html
 <el-basic-form :schemas="schemas" label-width="120px" />
 <script>
-	export default {
-		data() {
-			return {
-				schemas: [
-					{
-						field: "switcher",
-						component: "Switch",
-						label: "开关",
-					},
-					{
-						field: "visibleInput",
-						component: "Input",
-						label: "条件显示",
-						show: ({ values }) => !!values.switcher,
-					},
-					{
-						field: "disabledSelect",
-						component: "Select",
-						label: "条件禁用",
-						dynamicDisabled: ({ values }) => !values.switcher,
-						componentProps: { placeholder: "请选择" },
-					},
-				],
-			};
-		},
-	};
+  export default {
+    data() {
+      return {
+        schemas: [
+          {
+            field: "switcher",
+            component: "Switch",
+            label: "开关",
+          },
+          {
+            field: "visibleInput",
+            component: "Input",
+            label: "条件显示",
+            show: ({ values }) => !!values.switcher,
+          },
+          {
+            field: "disabledSelect",
+            component: "Select",
+            label: "条件禁用",
+            dynamicDisabled: ({ values }) => !values.switcher,
+            componentProps: { placeholder: "请选择" },
+          },
+        ],
+      };
+    },
+  };
 </script>
 ```
 
@@ -1026,26 +1018,26 @@
 
 ```html
 <el-basic-form
-	:schemas="schemas"
-	label-width="120px"
-	:showActionButtonGroup="true"
-	submitButtonText="搜索"
-	resetButtonText="清空"
-	@submit="onSearch"
+  :schemas="schemas"
+  label-width="120px"
+  :showActionButtonGroup="true"
+  submitButtonText="搜索"
+  resetButtonText="清空"
+  @submit="onSearch"
 />
 <script>
-	export default {
-		data() {
-			return {
-				schemas: [{ field: "keyword", component: "Input", label: "关键字" }],
-			};
-		},
-		methods: {
-			onSearch(values) {
-				console.log("搜索: ", values);
-			},
-		},
-	};
+  export default {
+    data() {
+      return {
+        schemas: [{ field: "keyword", component: "Input", label: "关键字" }],
+      };
+    },
+    methods: {
+      onSearch(values) {
+        console.log("搜索: ", values);
+      },
+    },
+  };
 </script>
 ```
 
@@ -1057,27 +1049,27 @@
 
 ```html
 <el-basic-form
-	:schemas="schemas"
-	label-width="120px"
-	:fieldMapToTime="[['dateRange','startDate','endDate','yyyy-MM-dd']]"
-	@submit="onSubmit"
+  :schemas="schemas"
+  label-width="120px"
+  :fieldMapToTime="[['dateRange','startDate','endDate','yyyy-MM-dd']]"
+  @submit="onSubmit"
 />
 <script>
-	export default {
-		data() {
-			return {
-				schemas: [
-					{ field: "dateRange", component: "DatePicker", label: "日期范围", componentProps: { type: "daterange" } },
-				],
-			};
-		},
-		methods: {
-			onSubmit(values) {
-				// values 将包含 startDate/endDate 字段，且移除了原 dateRange 字段
-				console.log(values);
-			},
-		},
-	};
+  export default {
+    data() {
+      return {
+        schemas: [
+          { field: "dateRange", component: "DatePicker", label: "日期范围", componentProps: { type: "daterange" } },
+        ],
+      };
+    },
+    methods: {
+      onSubmit(values) {
+        // values 将包含 startDate/endDate 字段，且移除了原 dateRange 字段
+        console.log(values);
+      },
+    },
+  };
 </script>
 ```
 
@@ -1090,36 +1082,36 @@
 ```html
 <el-basic-form :schemas="schemas" label-width="120px" @submit="handleSubmit" />
 <script>
-	export default {
-		data() {
-			return {
-				schemas: [
-					{
-						field: "customInput",
-						label: "自定义",
-						render: ({ model, field, h }) => {
-							return h("el-input", {
-								props: { value: model[field], placeholder: "请输入" },
-								on: {
-									input: (val) => (model[field] = val),
-									blur: () => (model[field] = (model[field] || "").trim()),
-									change: () => {
-										console.log(model[field]);
-									},
-								},
-							});
-						},
-						rules: [{ required: true }],
-					},
-				],
-			};
-		},
-		methods: {
-			handleSubmit(values) {
-				console.log(values);
-			},
-		},
-	};
+  export default {
+    data() {
+      return {
+        schemas: [
+          {
+            field: "customInput",
+            label: "自定义",
+            render: ({ model, field, h }) => {
+              return h("el-input", {
+                props: { value: model[field], placeholder: "请输入" },
+                on: {
+                  input: (val) => (model[field] = val),
+                  blur: () => (model[field] = (model[field] || "").trim()),
+                  change: () => {
+                    console.log(model[field]);
+                  },
+                },
+              });
+            },
+            rules: [{ required: true }],
+          },
+        ],
+      };
+    },
+    methods: {
+      handleSubmit(values) {
+        console.log(values);
+      },
+    },
+  };
 </script>
 ```
 
@@ -1132,20 +1124,20 @@
 ```html
 <el-basic-form label-width="120px" :schemas="schemas" />
 <script>
-	export default {
-		data() {
-			return {
-				schemas: [
-					{
-						field: "withSuffix",
-						component: "Input",
-						label: "带后缀",
-						renderComponentContent: () => ({ suffix: () => "suffix" }),
-					},
-				],
-			};
-		},
-	};
+  export default {
+    data() {
+      return {
+        schemas: [
+          {
+            field: "withSuffix",
+            component: "Input",
+            label: "带后缀",
+            renderComponentContent: () => ({ suffix: () => "suffix" }),
+          },
+        ],
+      };
+    },
+  };
 </script>
 ```
 
@@ -1173,8 +1165,8 @@
 ```ts
 updateSchema({ field: "filed", componentProps: { disabled: true } });
 updateSchema([
-	{ field: "filed", componentProps: { disabled: true } },
-	{ field: "filed1", componentProps: { disabled: false } },
+  { field: "filed", componentProps: { disabled: true } },
+  { field: "filed1", componentProps: { disabled: false } },
 ]);
 ```
 
@@ -1294,8 +1286,8 @@ updateSchema([
 ```ts
 // 配置示例：[源字段, 起始字段, 结束字段, 格式]
 fieldMapToTime: [
-	["datetime", "startTime", "endTime", "yyyy-MM-dd"],
-	["range2", "begin", "finish", "yyyy-MM-dd HH:mm:ss"],
+  ["datetime", "startTime", "endTime", "yyyy-MM-dd"],
+  ["range2", "begin", "finish", "yyyy-MM-dd HH:mm:ss"],
 ];
 ```
 
@@ -1334,10 +1326,10 @@ fieldMapToTime: [
 
 ```ts
 export interface RenderCallbackParams {
-	schema: FormSchema;
-	model: any;
-	field: string;
-	h: Function;
+  schema: FormSchema;
+  model: any;
+  field: string;
+  h: Function;
 }
 ```
 
@@ -1379,9 +1371,9 @@ export interface RenderCallbackParams {
 
 ```ts
 export interface HelpComponentProps {
-	maxWidth: string;
-	color: string;
-	fontSize: string;
+  maxWidth: string;
+  color: string;
+  fontSize: string;
 }
 ```
 
@@ -1391,35 +1383,35 @@ schema 内组件的可选类型
 
 ```ts
 export type ComponentType =
-	| "Input"
-	| "InputPassword"
-	| "InputSearch"
-	| "InputTextArea"
-	| "InputAutoComplete"
-	| "InputNumber"
-	| "Select"
-	| "ApiSelect"
-	| "ApiTree"
-	| "ApiCascader"
-	| "TreeSelect" // 映射为 el-cascader
-	| "Cascader"
-	| "Radio"
-	| "RadioButtonGroup"
-	| "RadioGroup"
-	| "Checkbox"
-	| "CheckboxGroup"
-	| "DatePicker"
-	| "MonthPicker"
-	| "RangePicker"
-	| "WeekPicker"
-	| "TimePicker"
-	| "Switch"
-	| "Upload"
-	| "Slider"
-	| "Rate"
-	| "ColorPicker"
-	| "Transfer"
-	| "Divider";
+  | "Input"
+  | "InputPassword"
+  | "InputSearch"
+  | "InputTextArea"
+  | "InputAutoComplete"
+  | "InputNumber"
+  | "Select"
+  | "ApiSelect"
+  | "ApiTree"
+  | "ApiCascader"
+  | "TreeSelect" // 映射为 el-cascader
+  | "Cascader"
+  | "Radio"
+  | "RadioButtonGroup"
+  | "RadioGroup"
+  | "Checkbox"
+  | "CheckboxGroup"
+  | "DatePicker"
+  | "MonthPicker"
+  | "RangePicker"
+  | "WeekPicker"
+  | "TimePicker"
+  | "Switch"
+  | "Upload"
+  | "Slider"
+  | "Rate"
+  | "ColorPicker"
+  | "Transfer"
+  | "Divider";
 ```
 
 ### Divider schema 说明
@@ -1472,70 +1464,70 @@ useComponentRegister('StrengthMeter', StrengthMeter);
 
 ```html
 <template>
-	<div class="m-4">
-		<BasicForm @register="register" @submit="handleSubmit" />
-	</div>
+  <div class="m-4">
+    <BasicForm @register="register" @submit="handleSubmit" />
+  </div>
 </template>
 <script lang="ts">
-	import { defineComponent, h } from "vue";
-	import { BasicForm, FormSchema, useForm } from "/@/components/Form/index";
-	import { useMessage } from "/@/hooks/web/useMessage";
-	import { Input } from "ant-design-vue";
-	const schemas: FormSchema[] = [
-		{
-			field: "field1",
-			component: "Input",
-			label: "字段1",
-			colProps: {
-				span: 8,
-			},
-			rules: [{ required: true }],
-			render: ({ model, field }) => {
-				return h(Input, {
-					placeholder: "请输入",
-					value: model[field],
-					onChange: (e: ChangeEvent) => {
-						model[field] = e.target.value;
-					},
-				});
-			},
-		},
-		{
-			field: "field2",
-			component: "Input",
-			label: "字段2",
-			colProps: {
-				span: 8,
-			},
-			rules: [{ required: true }],
-			renderComponentContent: () => {
-				return {
-					suffix: () => "suffix",
-				};
-			},
-		},
-	];
-	export default defineComponent({
-		components: { BasicForm },
-		setup() {
-			const { createMessage } = useMessage();
-			const [register, { setProps }] = useForm({
-				labelWidth: 120,
-				schemas,
-				actionColOptions: {
-					span: 24,
-				},
-			});
-			return {
-				register,
-				schemas,
-				handleSubmit: (values: any) => {
-					createMessage.success("click search,values:" + JSON.stringify(values));
-				},
-				setProps,
-			};
-		},
-	});
+  import { defineComponent, h } from "vue";
+  import { BasicForm, FormSchema, useForm } from "/@/components/Form/index";
+  import { useMessage } from "/@/hooks/web/useMessage";
+  import { Input } from "ant-design-vue";
+  const schemas: FormSchema[] = [
+    {
+      field: "field1",
+      component: "Input",
+      label: "字段1",
+      colProps: {
+        span: 8,
+      },
+      rules: [{ required: true }],
+      render: ({ model, field }) => {
+        return h(Input, {
+          placeholder: "请输入",
+          value: model[field],
+          onChange: (e: ChangeEvent) => {
+            model[field] = e.target.value;
+          },
+        });
+      },
+    },
+    {
+      field: "field2",
+      component: "Input",
+      label: "字段2",
+      colProps: {
+        span: 8,
+      },
+      rules: [{ required: true }],
+      renderComponentContent: () => {
+        return {
+          suffix: () => "suffix",
+        };
+      },
+    },
+  ];
+  export default defineComponent({
+    components: { BasicForm },
+    setup() {
+      const { createMessage } = useMessage();
+      const [register, { setProps }] = useForm({
+        labelWidth: 120,
+        schemas,
+        actionColOptions: {
+          span: 24,
+        },
+      });
+      return {
+        register,
+        schemas,
+        handleSubmit: (values: any) => {
+          createMessage.success("click search,values:" + JSON.stringify(values));
+        },
+        setProps,
+      };
+    },
+  });
 </script>
 ```
 
@@ -1551,39 +1543,39 @@ useComponentRegister('StrengthMeter', StrengthMeter);
 
 ```html
 <template>
-	<div class="m-4">
-		<BasicForm @register="register">
-			<template #customSlot="{ model, field }">
-				<a-input v-model:value="model[field]" />
-			</template>
-		</BasicForm>
-	</div>
+  <div class="m-4">
+    <BasicForm @register="register">
+      <template #customSlot="{ model, field }">
+        <a-input v-model:value="model[field]" />
+      </template>
+    </BasicForm>
+  </div>
 </template>
 <script lang="ts">
-	import { defineComponent } from "compatible-vue";
-	import { BasicForm, useForm } from "@/components/Form/index";
-	import { BasicModal } from "@/components/modal/index";
-	export default defineComponent({
-		name: "FormDemo",
-		setup(props) {
-			const [register] = useForm({
-				labelWidth: 100,
-				actionColOptions: {
-					span: 24,
-				},
-				schemas: [
-					{
-						field: "field1",
-						label: "字段1",
-						slot: "customSlot",
-					},
-				],
-			});
-			return {
-				register,
-			};
-		},
-	});
+  import { defineComponent } from "compatible-vue";
+  import { BasicForm, useForm } from "@/components/Form/index";
+  import { BasicModal } from "@/components/modal/index";
+  export default defineComponent({
+    name: "FormDemo",
+    setup(props) {
+      const [register] = useForm({
+        labelWidth: 100,
+        actionColOptions: {
+          span: 24,
+        },
+        schemas: [
+          {
+            field: "field1",
+            label: "字段1",
+            slot: "customSlot",
+          },
+        ],
+      });
+      return {
+        register,
+      };
+    },
+  });
 </script>
 ```
 
@@ -1593,66 +1585,66 @@ useComponentRegister('StrengthMeter', StrengthMeter);
 
 ```html
 <template>
-	<div class="m-4">
-		<BasicForm @register="register" />
-	</div>
+  <div class="m-4">
+    <BasicForm @register="register" />
+  </div>
 </template>
 <script lang="ts">
-	import { defineComponent } from "vue";
-	import { BasicForm, FormSchema, useForm } from "/@/components/Form/index";
-	const schemas: FormSchema[] = [
-		{
-			field: "field1",
-			component: "Input",
-			label: "字段1",
-			colProps: {
-				span: 8,
-			},
-			show: ({ values }) => {
-				return !!values.field5;
-			},
-		},
-		{
-			field: "field2",
-			component: "Input",
-			label: "字段2",
-			colProps: {
-				span: 8,
-			},
-			ifShow: ({ values }) => {
-				return !!values.field6;
-			},
-		},
-		{
-			field: "field3",
-			component: "DatePicker",
-			label: "字段3",
-			colProps: {
-				span: 8,
-			},
-			dynamicDisabled: ({ values }) => {
-				return !!values.field7;
-			},
-		},
-	];
+  import { defineComponent } from "vue";
+  import { BasicForm, FormSchema, useForm } from "/@/components/Form/index";
+  const schemas: FormSchema[] = [
+    {
+      field: "field1",
+      component: "Input",
+      label: "字段1",
+      colProps: {
+        span: 8,
+      },
+      show: ({ values }) => {
+        return !!values.field5;
+      },
+    },
+    {
+      field: "field2",
+      component: "Input",
+      label: "字段2",
+      colProps: {
+        span: 8,
+      },
+      ifShow: ({ values }) => {
+        return !!values.field6;
+      },
+    },
+    {
+      field: "field3",
+      component: "DatePicker",
+      label: "字段3",
+      colProps: {
+        span: 8,
+      },
+      dynamicDisabled: ({ values }) => {
+        return !!values.field7;
+      },
+    },
+  ];
 
-	export default defineComponent({
-		components: { BasicForm },
-		setup() {
-			const [register, { setProps }] = useForm({
-				labelWidth: 120,
-				schemas,
-				actionColOptions: {
-					span: 24,
-				},
-			});
-			return {
-				register,
-				schemas,
-				setProps,
-			};
-		},
-	});
+  export default defineComponent({
+    components: { BasicForm },
+    setup() {
+      const [register, { setProps }] = useForm({
+        labelWidth: 120,
+        schemas,
+        actionColOptions: {
+          span: 24,
+        },
+      });
+      return {
+        register,
+        schemas,
+        setProps,
+      };
+    },
+  });
 </script>
 ```
 
@@ -1671,43 +1663,43 @@ useComponentRegister('StrengthMeter', StrengthMeter);
 ```html
 <el-basic-form :schemas="schemas" />
 <script>
-	export default {
-		data() {
-			return {
-				schemas: [
-					{
-						field: "category",
-						component: "ApiSelect",
-						label: "分类",
-						componentProps: {
-							api: (p) => fetch("/api/categories", { method: "POST", body: JSON.stringify(p) }).then((r) => r.json()),
-							params: { page: 1 },
-							resultField: "data.items",
-							immediate: true,
-						},
-					},
-					{
-						field: "tree",
-						component: "ApiTree",
-						label: "树",
-						componentProps: {
-							api: () => fetch("/api/tree").then((r) => r.json()),
-							resultField: "data.tree",
-						},
-					},
-					{
-						field: "region",
-						component: "ApiCascader",
-						label: "地区",
-						componentProps: {
-							api: () => fetch("/api/regions").then((r) => r.json()),
-							resultField: "data.list",
-						},
-					},
-				],
-			};
-		},
-	};
+  export default {
+    data() {
+      return {
+        schemas: [
+          {
+            field: "category",
+            component: "ApiSelect",
+            label: "分类",
+            componentProps: {
+              api: (p) => fetch("/api/categories", { method: "POST", body: JSON.stringify(p) }).then((r) => r.json()),
+              params: { page: 1 },
+              resultField: "data.items",
+              immediate: true,
+            },
+          },
+          {
+            field: "tree",
+            component: "ApiTree",
+            label: "树",
+            componentProps: {
+              api: () => fetch("/api/tree").then((r) => r.json()),
+              resultField: "data.tree",
+            },
+          },
+          {
+            field: "region",
+            component: "ApiCascader",
+            label: "地区",
+            componentProps: {
+              api: () => fetch("/api/regions").then((r) => r.json()),
+              resultField: "data.list",
+            },
+          },
+        ],
+      };
+    },
+  };
 </script>
 ```
 
@@ -1730,11 +1722,11 @@ Radio Button 风格的选择按钮
 
 ```ts
 const schemas: FormSchema[] = [
-	{
-		field: "field",
-		component: "RadioButtonGroup",
-		label: "字段",
-	},
+  {
+    field: "field",
+    component: "RadioButtonGroup",
+    label: "字段",
+  },
 ];
 ```
 
