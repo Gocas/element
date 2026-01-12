@@ -59,13 +59,16 @@
 
 .el-slide-up-enter-active,
 .el-slide-up-leave-active {
-  transition: all .15s cubic-bezier(.55, 0, .1, 1);
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity .25s cubic-bezier(0.23, 1, 0.32, 1),
+    transform .25s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .el-slide-up-enter,
 .el-slide-up-leave-active {
   opacity: 0;
-  transform: translateY(10px);
+  transform: translateY(6px);
 }
 
 .el-zoom-in-bottom-enter-active,
