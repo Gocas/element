@@ -1,6 +1,8 @@
 .PHONY: dist test
 default: help
 
+ROWINSELF_UI_VERSION := $(shell node -p "require('./package.json').version")
+
 # build all theme
 build-theme:
 	npm run build:theme
@@ -9,7 +11,7 @@ install:
 	npm install
 
 install-cn:
-	npm install --registry=http://registry.npm.taobao.org
+	npm install --registry=https://registry.npmmirror.com
 
 dev:
 	npm run dev
@@ -34,6 +36,24 @@ pub:
 
 test:
 	npm run test:watch
+
+docker-up:
+	ROWINSELF_UI_VERSION=$(ROWINSELF_UI_VERSION) docker compose up --build
+
+docker-compose-up:
+	ROWINSELF_UI_VERSION=$(ROWINSELF_UI_VERSION) docker-compose up --build
+
+docker-down:
+	ROWINSELF_UI_VERSION=$(ROWINSELF_UI_VERSION) docker compose down
+
+docker-compose-down:
+	ROWINSELF_UI_VERSION=$(ROWINSELF_UI_VERSION) docker-compose down
+
+docker-config:
+	ROWINSELF_UI_VERSION=$(ROWINSELF_UI_VERSION) docker compose config >/dev/null
+
+docker-compose-config:
+	ROWINSELF_UI_VERSION=$(ROWINSELF_UI_VERSION) docker-compose config >/dev/null
 
 help:
 	@echo "   \033[35mmake\033[0m \033[1m命令使用说明\033[0m"

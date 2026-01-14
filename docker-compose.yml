@@ -1,0 +1,64 @@
+services:
+  mock:
+    image: rowinself-ui-mock:${ROWINSELF_UI_VERSION:-0.0.1}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: mock-server
+      args:
+        ROWINSELF_UI_VERSION: ${ROWINSELF_UI_VERSION:-0.0.1}
+    container_name: rw-element-mock-${ROWINSELF_UI_VERSION:-0.0.1}
+    expose:
+      - "3001"
+    volumes:
+      - ./examples/mock:/app/examples/mock
+    restart: unless-stopped
+    networks:
+      - rw-element-net
+
+  docs:
+    image: rowinself-ui-docs:${ROWINSELF_UI_VERSION:-0.0.1}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+      args:
+        ROWINSELF_UI_VERSION: ${ROWINSELF_UI_VERSION:-0.0.1}
+    container_name: rw-element-docs-${ROWINSELF_UI_VERSION:-0.0.1}
+    ports:
+      - "8088:80"
+    depends_on:
+      - mock
+    restart: unless-stopped
+    networks:
+      - rw-element-net
+
+  docs-dev:
+    image: rowinself-ui-docs-dev:${ROWINSELF_UI_VERSION:-0.0.1}
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+      args:
+        ROWINSELF_UI_VERSION: ${ROWINSELF_UI_VERSION:-0.0.1}
+    container_name: rw-element-docs-dev-${ROWINSELF_UI_VERSION:-0.0.1}
+    ports:
+      - "8088:8088"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - SASS_IMPL=sass
+      - ROWINSELF_UI_VERSION=${ROWINSELF_UI_VERSION:-0.0.1}
+    command: sh -lc "node build/bin/iconInit.js && node build/bin/build-entry.js && node build/bin/i18n.js && node build/bin/version.js && npx cross-env NODE_ENV=development npx webpack-dev-server --config build/webpack.demo.js"
+    depends_on:
+      - mock
+    networks:
+      - rw-element-net
+    profiles:
+      - dev
+
+networks:
+  rw-element-net:
+    driver: bridge

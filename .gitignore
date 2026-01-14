@@ -13,6 +13,7 @@ lib
 .idea
 .vscode
 .trae
+.claude
 examples/rowinself-ui
 examples/pages/en-US
 examples/pages/zh-CN
