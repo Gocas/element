@@ -26,7 +26,7 @@ services:
         ROWINSELF_UI_VERSION: ${ROWINSELF_UI_VERSION:-0.0.1}
     container_name: rw-element-docs-${ROWINSELF_UI_VERSION:-0.0.1}
     ports:
-      - "8088:80"
+      - "8888:80"
     depends_on:
       - mock
     restart: unless-stopped
